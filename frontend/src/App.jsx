@@ -1,8 +1,9 @@
 import React from 'react'
+import CampusMap from './views/map/CampusMap'
 
 const App = () => {
   return (
-    <div>App</div>
+    <CampusMap/>
   )
 }
 
