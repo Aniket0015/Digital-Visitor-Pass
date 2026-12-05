@@ -1,0 +1,153 @@
+
+.analytics-container {
+    width: 100%;
+    padding: 20px;
+    color: #1e293b;
+    box-sizing: border-box;
+}
+
+.analytics-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 25px;
+}
+
+.analytics-heading h2 {
+    margin: 0 0 6px;
+    font-size: 25px;
+}
+
+.analytics-heading p {
+    margin: 0;
+    color: #64748b;
+}
+
+.analytics-filters {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.analytics-filters select {
+    padding: 10px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    background: white;
+    color: #1e293b;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.analytics-cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 22px;
+}
+
+.analytics-card {
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 2px 7px rgba(15, 23, 42, 0.04);
+}
+
+.analytics-card h4 {
+    margin: 0 0 12px;
+    color: #64748b;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.analytics-card h2 {
+    margin: 0;
+    color: #1d4ed8;
+    font-size: 27px;
+}
+
+.analytics-chart {
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 20px;
+    min-width: 0;
+    box-shadow: 0 2px 7px rgba(15, 23, 42, 0.04);
+}
+
+.analytics-chart h3 {
+    margin: 0 0 20px;
+    font-size: 17px;
+    color: #1e293b;
+}
+
+.analytics-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.no-analytics-data {
+    min-height: 180px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #94a3b8;
+    text-align: center;
+    font-size: 14px;
+}
+
+.analytics-note {
+    color: #64748b;
+    font-size: 14px;
+    margin: 12px 0 0;
+}
+
+.analytics-note strong {
+    color: #1d4ed8;
+}
+
+.analytics-footer {
+    color: #64748b;
+    font-size: 13px;
+    text-align: center;
+    margin-top: 15px;
+}
+
+@media (max-width: 900px) {
+    .analytics-cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 650px) {
+    .analytics-container {
+        padding: 10px;
+    }
+
+    .analytics-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .analytics-cards {
+        grid-template-columns: 1fr;
+    }
+
+    .analytics-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .analytics-filters {
+        width: 100%;
+    }
+
+    .analytics-filters select {
+        flex: 1;
+        min-width: 0;
+    }
+}

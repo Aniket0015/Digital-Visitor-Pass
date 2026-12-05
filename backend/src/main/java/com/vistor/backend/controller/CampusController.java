@@ -5,6 +5,7 @@ import com.vistor.backend.service.CampusService;
 
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
+
 @RestController
 @RequestMapping("/api/campus")
 @CrossOrigin(origins = "http://localhost:5173")
