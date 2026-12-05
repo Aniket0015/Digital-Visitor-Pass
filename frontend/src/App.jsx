@@ -20,8 +20,21 @@ import SecurityLogin from "./views/security/SecurityLogin";
 import Dashboard from "./views/security/Dashboard";
 
 
+// Protect Security Dashboard
+function ProtectedSecurityRoute({ children }) {
+
+    const role = localStorage.getItem("role");
+
+    if (role !== "SECURITY") {
+        return <Navigate to="/security/login" replace />;
+    }
+
+    return children;
+}
+
 
 function App() {
+
 
     return (
         <BrowserRouter>
@@ -73,6 +86,7 @@ function App() {
 
         </BrowserRouter>
     );
+
 }
 
 export default App;
