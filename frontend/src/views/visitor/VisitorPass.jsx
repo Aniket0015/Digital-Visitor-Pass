@@ -24,6 +24,8 @@ function VisitorPass() {
   }
 
   return (
+    <>
+    <Navbar/>
     <div className="visitor-page">
 
       <div className="visitor-nav">
@@ -68,6 +70,7 @@ function VisitorPass() {
       </div>
 
     </div>
+    </>
   );
 }
 
