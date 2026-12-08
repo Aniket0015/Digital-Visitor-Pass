@@ -1,3 +1,131 @@
-.leaflet-container{
-    height: 100vh;
+.campus-map-wrapper {
+  position: relative;
+  height: calc(100vh - 60px);
+  width: 100%;
+}
+
+/* Custom architectural campus ground with subtle dot grid */
+.campus-map-container,
+.leaflet-container {
+  height: 100%;
+  width: 100%;
+  background-color: #eef2f6 !important;
+  background-image: radial-gradient(#cbd5e1 1px, transparent 1px) !important;
+  background-size: 24px 24px !important;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+.leaflet-interactive {
+  transition: fill-opacity 0.2s ease, stroke-width 0.2s ease;
+}
+
+/* Custom CSS Campus Pin */
+.campus-pin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  background: #0f172a;
+  color: #ffffff;
+  border: 3px solid #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.3);
+  font-size: 12px;
+  font-weight: 700;
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.campus-pin:hover {
+  transform: scale(1.18);
+  background: #2563eb;
+}
+
+/* Hover Tooltip */
+.campus-tooltip {
+  background: #0f172a !important;
+  color: #ffffff !important;
+  border: none !important;
+  border-radius: 6px !important;
+  padding: 4px 10px !important;
+  font-size: 12px !important;
+  font-weight: 500;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15) !important;
+}
+
+.campus-tooltip::before {
+  border-top-color: #0f172a !important;
+}
+
+/* Popup */
+.leaflet-popup-content-wrapper {
+  border-radius: 10px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+}
+
+.campus-popup {
+  font-size: 13px;
+  color: #1e293b;
+}
+
+/* Zoom Controls */
+.leaflet-control-zoom {
+  border: none !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1) !important;
+  border-radius: 8px !important;
+  overflow: hidden;
+}
+
+.leaflet-control-zoom a {
+  color: #1e293b !important;
+}
+
+/* Floating Bottom-Right Legend */
+.campus-legend {
+  position: absolute;
+  bottom: 20px;
+  right: 20px;
+  z-index: 1000;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(6px);
+  padding: 10px 14px;
+  border-radius: 10px;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 12px;
+  color: #334155;
+  font-weight: 500;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.legend-road {
+  width: 18px;
+  height: 5px;
+  background: #ffffff;
+  border: 2px solid #cbd5e1;
+  border-radius: 4px;
+}
+
+.legend-building {
+  width: 14px;
+  height: 14px;
+  background: #dbeafe;
+  border: 2px solid #2563eb;
+  border-radius: 3px;
+}
+
+.legend-pin {
+  width: 12px;
+  height: 12px;
+  background: #0f172a;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #cbd5e1;
 }

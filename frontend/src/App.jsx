@@ -18,6 +18,7 @@ import TrackRequest from "./views/visitor/TrackRequest";
 // Security Components
 import SecurityLogin from "./views/security/SecurityLogin";
 import Dashboard from "./views/security/Dashboard";
+import CampusMap from "./views/map/CampusMap";
 
 
 // Protect Security Dashboard
@@ -42,14 +43,15 @@ function App() {
             <nav>
                 <Link to="/">Register</Link> {" | "}
                 <Link to="/visitor-pass">Visitor Pass</Link> {" | "}
-                <Link to="/track-request">Track Request</Link>
+                <Link to="/track-request">Track Request</Link>{" | "}
+                <Link to="/map">map</Link>
             </nav>
 
             <Routes>
 
                 {/* Visitor Pages */}
                 <Route path="/" element={<Register />} />
-
+                <Route path="/map" element={<CampusMap/>}></Route>
                 <Route
                     path="/visitor-pass"
                     element={<VisitorPass />}
