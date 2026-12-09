@@ -153,7 +153,7 @@ const CampusMap = () => {
 
   return (
     <div className="campus-map-wrapper">
-      {/* Floating Navigation Card */}
+      
       <div className="nav-card">
         <div className="nav-card-header">
           <span className="nav-card-title">Campus Directions</span>
@@ -169,7 +169,7 @@ const CampusMap = () => {
         </div>
 
         <div className="nav-inputs-row">
-          {/* Origin & Destination vertical connector */}
+        
           <div className="route-track" aria-hidden="true">
             <span className="track-origin"></span>
             <span className="track-line"></span>
@@ -258,9 +258,9 @@ const CampusMap = () => {
 
       <MapContainer
         center={[30.516, 76.66]}
-        zoom={17}
-        minZoom={14}
-        maxZoom={21}
+        zoom={14}
+        minZoom={10}
+        maxZoom={24}
         zoomControl={false}
         className="campus-map-container"
         attributionControl={false}
