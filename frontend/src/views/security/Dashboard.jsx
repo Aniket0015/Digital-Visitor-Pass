@@ -1,276 +1,388 @@
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-import mockVisitors from "../../data/mockVisitors";
-import Analytics from "./Analytics";
 import "./Dashboard.css";
+import Analytics from "./Analytics";
 
-// Convert date into YYYY-MM-DD format------
-function getDateKey(value) {
-    if (!value) return "";
-
-    const text = String(value);
-
-    const isoMatch = text.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
-
-    if (isoMatch) {
-        return `${isoMatch[1]}-${isoMatch[2].padStart(2, "0")}-${isoMatch[3].padStart(2, "0")}`;
-    }
-
-    const indianMatch = text.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);
-
-    if (indianMatch) {
-        return `${indianMatch[3]}-${indianMatch[2].padStart(2, "0")}-${indianMatch[1].padStart(2, "0")}`;
-    }
-
-    const date = new Date(value);
-
-    if (isNaN(date.getTime())) return "";
-
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, "0");
-    const day = String(date.getDate()).padStart(2, "0");
-
-    return `${year}-${month}-${day}`;
-}
+import { getVisitors, approveVisitor, rejectVisitor, checkInVisitor, checkOutVisitor } from "../../services/securityApi";
 
 function Dashboard() {
+
     const navigate = useNavigate();
 
-    const [activePage, setActivePage] = useState("Dashboard");
-    const [searchTerm, setSearchTerm] = useState("");
-    const [statusFilter, setStatusFilter] = useState("All");
+    const [visitors, setVisitors] = useState([]);
+    const [activeSection, setActiveSection] = useState("overview");
 
-    // Load visitors from localStorage or mockVisitors.js-------
-    const [visitors, setVisitors] = useState(() => {
-        const savedVisitors = localStorage.getItem("securityVisitors");
-
-        if (savedVisitors) {
-            try {
-                return JSON.parse(savedVisitors);
-            } catch (error) {
-                console.error("Could not read saved visitors:", error);
-            }
-        }
-
-        return mockVisitors;
+    // Separate search for each section----
+    const [searchTerms, setSearchTerms] = useState({
+        visitors: "",
+        approval: "",
+        entryExit: "",
+        history: ""
     });
 
-    // Save visitor records whenever they change------
+    // Separate status filter for each section-----
+    const [statusFilters, setStatusFilters] = useState({
+        visitors: "ALL",
+        approval: "ALL",
+        entryExit: "ALL",
+        history: "ALL"
+    });
+
+    const [loading, setLoading] = useState(true);
+    const [actionLoading, setActionLoading] = useState(false);
+    const [error, setError] = useState("");
+
+    // Load visitors from Spring Boot-----
+    const loadVisitors = async () => {
+        try {
+            setError("");
+
+            const data = await getVisitors();
+
+            setVisitors(Array.isArray(data) ? data : []);
+
+        } catch (err) {
+            console.error("Unable to load visitors:", err);
+            setError(err.message || "Unable to load visitor records.");
+        } finally {
+            setLoading(false);
+        }
+    };
+
     useEffect(() => {
-        localStorage.setItem("securityVisitors", JSON.stringify(visitors));
-    }, [visitors]);
+        loadVisitors();
 
-    const todayKey = getDateKey(new Date());
+        const interval = setInterval(() => {
+            loadVisitors();
+        }, 5000);
 
-    // Dashboard statistics------
-    const totalVisitors = visitors.length;
+        return () => clearInterval(interval);
+    }, []);
 
-    const pendingVisitors = visitors.filter(
-        visitor => visitor.status === "Pending"
-    ).length;
 
-    const approvedVisitors = visitors.filter(
-        visitor => visitor.status === "Approved"
-    ).length;
+    const getStatus = (visitor) => {
+        return (visitor.status || "")
+            .toUpperCase()
+            .replace(/[\s-]+/g, "_");
+    };
 
-    const rejectedVisitors = visitors.filter(
-        visitor => visitor.status === "Rejected"
-    ).length;
+    // Approve visitor-----
+    const handleApprove = async (id) => {
+        try {
+            setActionLoading(true);
+            setError("");
 
-    const insideVisitors = visitors.filter(
-        visitor => visitor.status === "Checked In"
-    ).length;
+            await approveVisitor(id);
 
-    const completedVisitors = visitors.filter(
-        visitor => visitor.status === "Completed"
-    ).length;
+            alert("Visitor approved successfully!");
 
-    const todaysVisitors = visitors.filter(
-        visitor => getDateKey(visitor.visitDate) === todayKey
-    ).length;
+            await loadVisitors();
 
-    // Search and status filter-----
-    const filteredVisitors = useMemo(() => {
-        return visitors.filter(visitor => {
-            const fullName =
-                `${visitor.firstName || ""} ${visitor.lastName || ""}`.toLowerCase();
+        } catch (err) {
+            setError(err.message || "Unable to approve visitor.");
+        } finally {
+            setActionLoading(false);
+        }
+    };
 
-            const search = searchTerm.toLowerCase();
+    // Reject visitor-----
+    const handleReject = async (id) => {
+
+        const confirmed = window.confirm(
+            "Are you sure you want to reject this visitor?"
+        );
+
+        if (!confirmed) return;
+
+        try {
+            setActionLoading(true);
+            setError("");
+
+            await rejectVisitor(id);
+
+            alert("Visitor rejected successfully!");
+
+            await loadVisitors();
+
+        } catch (err) {
+            setError(err.message || "Unable to reject visitor.");
+        } finally {
+            setActionLoading(false);
+        }
+    };
+
+    // Check in visitor-----
+    const handleCheckIn = async (id) => {
+        try {
+            setActionLoading(true);
+            setError("");
+
+            await checkInVisitor(id);
+
+            alert("Visitor checked in successfully!");
+
+            await loadVisitors();
+
+        } catch (err) {
+            setError(err.message || "Unable to check in visitor.");
+        } finally {
+            setActionLoading(false);
+        }
+    };
+
+    // Check out visitor-----
+    const handleCheckOut = async (id) => {
+        try {
+            setActionLoading(true);
+            setError("");
+
+            await checkOutVisitor(id);
+
+            alert("Visitor checked out successfully!");
+
+            await loadVisitors();
+
+        } catch (err) {
+            setError(err.message || "Unable to check out visitor.");
+        } finally {
+            setActionLoading(false);
+        }
+    };
+
+    // Logout and return to home page-----
+    function handleLogout() {
+        localStorage.removeItem("role");
+        localStorage.removeItem("securityEmail");
+        localStorage.removeItem("token");
+
+        navigate("/");
+    }
+
+    // Update search for one section only-----
+    const handleSearchChange = (section, value) => {
+        setSearchTerms(previous => ({
+            ...previous,
+            [section]: value
+        }));
+    };
+
+    // Update status filter for one section only-----
+    const handleStatusChange = (section, value) => {
+        setStatusFilters(previous => ({
+            ...previous,
+            [section]: value
+        }));
+    };
+
+    // Get visitors filtered separately for each section-----
+    const getFilteredVisitors = (section) => {
+
+        const search = (searchTerms[section] || "").toLowerCase().trim();
+        const selectedStatus = statusFilters[section];
+
+        return visitors.filter((visitor) => {
 
             const matchesSearch =
-                fullName.includes(search) ||
-                (visitor.email || "").toLowerCase().includes(search) ||
+                (visitor.name || "").toLowerCase().includes(search) ||
                 String(visitor.id || "").toLowerCase().includes(search) ||
-                String(visitor.mobile || "").includes(search);
+                (visitor.email || "").toLowerCase().includes(search) ||
+                String(visitor.phone || visitor.mobile || "")
+                    .toLowerCase()
+                    .includes(search);
 
             const matchesStatus =
-                statusFilter === "All" ||
-                visitor.status === statusFilter;
+                selectedStatus === "ALL" ||
+                getStatus(visitor) === selectedStatus;
 
             return matchesSearch && matchesStatus;
         });
-    }, [visitors, searchTerm, statusFilter]);
+    };
 
-    // Approve visitor-----
-    function approveVisitor(id) {
-        setVisitors(previousVisitors =>
-            previousVisitors.map(visitor =>
-                visitor.id === id
-                    ? { ...visitor, status: "Approved" }
-                    : visitor
-            )
-        );
-    }
+    // Statistics-----
+    const totalVisitors = visitors.length;
 
-    // Reject visitor----
-    function rejectVisitor(id) {
-        setVisitors(previousVisitors =>
-            previousVisitors.map(visitor =>
-                visitor.id === id
-                    ? { ...visitor, status: "Rejected" }
-                    : visitor
-            )
-        );
-    }
+    const pendingVisitors = visitors.filter(
+        visitor => getStatus(visitor) === "PENDING"
+    ).length;
 
-    // Check in visitor-----
-    function checkInVisitor(id) {
-        setVisitors(previousVisitors =>
-            previousVisitors.map(visitor =>
-                visitor.id === id
-                    ? {
-                        ...visitor,
-                        status: "Checked In",
-                        checkInTime: new Date().toLocaleString()
-                    }
-                    : visitor
-            )
-        );
-    }
+    const approvedVisitors = visitors.filter(
+        visitor => getStatus(visitor) === "APPROVED"
+    ).length;
 
-    // Check out visitor-----
-    function checkOutVisitor(id) {
-        setVisitors(previousVisitors =>
-            previousVisitors.map(visitor =>
-                visitor.id === id
-                    ? {
-                        ...visitor,
-                        status: "Completed",
-                        checkOutTime: new Date().toLocaleString()
-                    }
-                    : visitor
-            )
-        );
-    }
+    const insideVisitors = visitors.filter(
+        visitor => getStatus(visitor) === "CHECKED_IN"
+    ).length;
 
-    // Status styling----
-    function getStatusClass(status) {
-        switch (status) {
-            case "Pending":
-                return "pending";
-            case "Approved":
-                return "approved";
-            case "Rejected":
-                return "rejected";
-            case "Checked In":
-                return "checked-in";
-            case "Completed":
-                return "completed";
-            default:
-                return "";
+    const rejectedVisitors = visitors.filter(
+        visitor => getStatus(visitor) === "REJECTED"
+    ).length;
+
+    const completedVisitors = visitors.filter(
+        visitor => getStatus(visitor) === "COMPLETED"
+    ).length;
+
+    // Today's visitors record-----
+    const today = new Date().toISOString().split("T")[0];
+
+    const todayVisitors = visitors.filter(visitor => {
+        const visitDate = visitor.visitDate || visitor.date || "";
+        return String(visitDate).slice(0, 10) === today;
+    }).length;
+
+    // Date formatting method----
+    const formatDate = (date) => {
+        if (!date) return "-";
+
+        const value = String(date).slice(0, 10);
+        const parts = value.split("-");
+
+        if (parts.length === 3) {
+            return `${parts[2]}/${parts[1]}/${parts[0]}`;
         }
-    }
 
-    // Reusable visitor table-----code
-    function renderVisitorTable(records, showActions = true) {
+        return value;
+    };
+
+    // Time formatting-----
+    const formatTime = (time) => {
+        if (!time) return "-";
+
+        if (typeof time === "string" && time.includes("T")) {
+            return new Date(time).toLocaleTimeString("en-IN", {
+                hour: "2-digit",
+                minute: "2-digit",
+                hour12: true
+            });
+        }
+
+        return time;
+    };
+
+    // Status badge----
+    const getStatusBadge = (visitor) => {
+
+        const status = getStatus(visitor);
+
+        return (
+            <span className={`status-badge ${status.toLowerCase().replace("_", "-")}`}>
+                {status.replace("_", " ")}
+            </span>
+        );
+    };
+
+    // Visitor table-----
+    const renderVisitorTable = (records) => {
+
+        if (loading) {
+            return <p className="empty-message">Loading visitors...</p>;
+        }
+
         if (records.length === 0) {
-            return (
-                <div className="empty-message">
-                    No visitor records found.
-                </div>
-            );
+            return <p className="empty-message">No visitor records found.</p>;
         }
 
         return (
             <div className="table-wrapper">
+
                 <table className="visitor-table">
+
                     <thead>
                         <tr>
                             <th>Visitor ID</th>
-                            <th>Visitor Name</th>
+                            <th>Name</th>
                             <th>Email</th>
-                            <th>Mobile</th>
+                            <th>Phone</th>
                             <th>Purpose</th>
                             <th>Visit Date</th>
                             <th>Status</th>
-                            {showActions && <th>Action</th>}
+                            <th>Check-in</th>
+                            <th>Check-out</th>
+                            <th>Actions</th>
                         </tr>
                     </thead>
 
                     <tbody>
-                        {records.map(visitor => (
-                            <tr key={visitor.id}>
-                                <td>{visitor.id}</td>
+                        {records.map((visitor) => {
 
-                                <td>
-                                    {visitor.firstName} {visitor.lastName}
-                                </td>
+                            const status = getStatus(visitor);
 
-                                <td>{visitor.email}</td>
-                                <td>{visitor.mobile}</td>
-                                <td>{visitor.purpose}</td>
-                                <td>{visitor.visitDate}</td>
+                            return (
+                                <tr key={visitor.id}>
 
-                                <td>
-                                    <span className={`status-badge ${getStatusClass(visitor.status)}`}>
-                                        {visitor.status}
-                                    </span>
-                                </td>
+                                    <td>{visitor.id}</td>
 
-                                {showActions && (
+                                    <td>{visitor.name || "-"}</td>
+
+                                    <td>{visitor.email || "-"}</td>
+
+                                    <td>{visitor.phone || visitor.mobile || "-"}</td>
+
+                                    <td>{visitor.purpose || "-"}</td>
+
+                                    <td>
+                                        {formatDate(visitor.visitDate || visitor.date)}
+                                    </td>
+
+                                    <td>{getStatusBadge(visitor)}</td>
+
+                                    <td>
+                                        {formatTime(
+                                            visitor.checkInTime || visitor.check_in_time
+                                        )}
+                                    </td>
+
+                                    <td>
+                                        {formatTime(
+                                            visitor.checkOutTime || visitor.check_out_time
+                                        )}
+                                    </td>
+
                                     <td>
                                         <div className="action-buttons">
 
-                                            {visitor.status === "Pending" && (
+                                            {status === "PENDING" && (
                                                 <>
                                                     <button
                                                         className="approve-btn"
-                                                        onClick={() => approveVisitor(visitor.id)}
+                                                        disabled={actionLoading}
+                                                        onClick={() => handleApprove(visitor.id)}
                                                     >
                                                         Approve
                                                     </button>
 
                                                     <button
                                                         className="reject-btn"
-                                                        onClick={() => rejectVisitor(visitor.id)}
+                                                        disabled={actionLoading}
+                                                        onClick={() => handleReject(visitor.id)}
                                                     >
                                                         Reject
                                                     </button>
                                                 </>
                                             )}
 
-                                            {visitor.status === "Approved" && (
+                                            {status === "APPROVED" && (
                                                 <button
                                                     className="checkin-btn"
-                                                    onClick={() => checkInVisitor(visitor.id)}
+                                                    disabled={actionLoading}
+                                                    onClick={() => handleCheckIn(visitor.id)}
                                                 >
                                                     Check In
                                                 </button>
                                             )}
 
-                                            {visitor.status === "Checked In" && (
+                                            {status === "CHECKED_IN" && (
                                                 <button
                                                     className="checkout-btn"
-                                                    onClick={() => checkOutVisitor(visitor.id)}
+                                                    disabled={actionLoading}
+                                                    onClick={() => handleCheckOut(visitor.id)}
                                                 >
                                                     Check Out
                                                 </button>
                                             )}
 
-                                            {(visitor.status === "Rejected" ||
-                                                visitor.status === "Completed") && (
+                                            {["REJECTED", "COMPLETED"].includes(status) && (
                                                 <span className="no-action">
                                                     No action
                                                 </span>
@@ -278,357 +390,121 @@ function Dashboard() {
 
                                         </div>
                                     </td>
-                                )}
-                            </tr>
-                        ))}
+
+                                </tr>
+                            );
+                        })}
                     </tbody>
+
                 </table>
+
             </div>
         );
-    }
+    };
 
-    // Main dashboard home page is here-----
-    function renderDashboardHome() {
-        const recentVisitors = [...visitors].reverse().slice(0, 5);
+    // Search and filter controls for a particular section-----
+    const renderControls = (section, showStatusFilter = true) => (
+        <div className="table-controls">
 
-        return (
-            <>
-                <div className="page-heading">
-                    <div>
-                        <h1>Welcome to Chitkara Security Admin</h1>
-                        <p>
-                            Manage visitor passes, approvals, and campus
-                            entry and exit records.
-                        </p>
-                    </div>
-                </div>
+            <input
+                type="text"
+                placeholder="Search by name, ID, email or phone..."
+                value={searchTerms[section]}
+                onChange={(e) =>
+                    handleSearchChange(section, e.target.value)
+                }
+            />
 
-                <div className="stats-grid">
+            {showStatusFilter && (
+                <select
+                    value={statusFilters[section]}
+                    onChange={(e) =>
+                        handleStatusChange(section, e.target.value)
+                    }
+                >
+                    <option value="ALL">All Status</option>
+                    <option value="PENDING">Pending</option>
+                    <option value="APPROVED">Approved</option>
+                    <option value="REJECTED">Rejected</option>
+                    <option value="CHECKED_IN">Checked In</option>
+                    <option value="COMPLETED">Completed</option>
+                </select>
+            )}
 
-                    <div className="stat-card blue-card">
-                        <div className="stat-icon">👥</div>
-                        <div>
-                            <p>Total Visitors</p>
-                            <h2>{totalVisitors}</h2>
-                        </div>
-                    </div>
+            <button
+                className="view-all-btn"
+                onClick={loadVisitors}
+            >
+                Refresh
+            </button>
 
-                    <div className="stat-card orange-card">
-                        <div className="stat-icon">⏳</div>
-                        <div>
-                            <p>Pending Passes</p>
-                            <h2>{pendingVisitors}</h2>
-                        </div>
-                    </div>
-
-                    <div className="stat-card green-card">
-                        <div className="stat-icon">✓</div>
-                        <div>
-                            <p>Approved Passes</p>
-                            <h2>{approvedVisitors}</h2>
-                        </div>
-                    </div>
-
-                    <div className="stat-card purple-card">
-                        <div className="stat-icon">🏫</div>
-                        <div>
-                            <p>Currently Inside</p>
-                            <h2>{insideVisitors}</h2>
-                        </div>
-                    </div>
-
-                    <div className="stat-card red-card">
-                        <div className="stat-icon">✕</div>
-                        <div>
-                            <p>Rejected Passes</p>
-                            <h2>{rejectedVisitors}</h2>
-                        </div>
-                    </div>
-
-                    <div className="stat-card teal-card">
-                        <div className="stat-icon">📅</div>
-                        <div>
-                            <p>Today's Visitors</p>
-                            <h2>{todaysVisitors}</h2>
-                        </div>
-                    </div>
-
-                </div>
-
-                <div className="content-panel">
-                    <div className="panel-heading">
-                        <h2>Recent Visitors</h2>
-
-                        <button
-                            className="view-all-btn"
-                            onClick={() => setActivePage("Visitor Management")}
-                        >
-                            View All
-                        </button>
-                    </div>
-
-                    {renderVisitorTable(recentVisitors, false)}
-                </div>
-
-                <div className="content-panel">
-                    <h2>Visit Summary</h2>
-
-                    <div className="summary-grid">
-                        <div>
-                            <strong>{completedVisitors}</strong>
-                            <span>Completed Visits</span>
-                        </div>
-
-                        <div>
-                            <strong>{insideVisitors}</strong>
-                            <span>Visitors Inside</span>
-                        </div>
-
-                        <div>
-                            <strong>{pendingVisitors}</strong>
-                            <span>Awaiting Approval</span>
-                        </div>
-                    </div>
-                </div>
-            </>
-        );
-    }
-
-    // Visitor management part----
-    function renderVisitorManagement() {
-        return (
-            <>
-                <div className="page-heading">
-                    <div>
-                        <h1>Visitor Management</h1>
-                        <p>Search and manage all visitor records.</p>
-                    </div>
-                </div>
-
-                <div className="content-panel">
-                    <div className="table-controls">
-                        <input
-                            type="text"
-                            placeholder="Search by name, email, mobile or visitor ID..."
-                            value={searchTerm}
-                            onChange={e => setSearchTerm(e.target.value)}
-                        />
-
-                        <select
-                            value={statusFilter}
-                            onChange={e => setStatusFilter(e.target.value)}
-                        >
-                            <option value="All">All Statuses</option>
-                            <option value="Pending">Pending</option>
-                            <option value="Approved">Approved</option>
-                            <option value="Rejected">Rejected</option>
-                            <option value="Checked In">Checked In</option>
-                            <option value="Completed">Completed</option>
-                        </select>
-                    </div>
-
-                    {renderVisitorTable(filteredVisitors)}
-                </div>
-            </>
-        );
-    }
-
-    // Pass approval
-    function renderPassApproval() {
-        const pendingRecords = visitors.filter(
-            visitor => visitor.status === "Pending"
-        );
-
-        return (
-            <>
-                <div className="page-heading">
-                    <div>
-                        <h1>Pass Approval</h1>
-                        <p>Review visitor applications and approve or reject passes.</p>
-                    </div>
-                </div>
-
-                <div className="content-panel">
-                    <div className="panel-heading">
-                        <h2>Pending Applications</h2>
-                        <span className="record-count">
-                            {pendingRecords.length} Pending
-                        </span>
-                    </div>
-
-                    {renderVisitorTable(pendingRecords)}
-                </div>
-            </>
-        );
-    }
-
-    // Entry and exit
-    function renderEntryExit() {
-        const entryRecords = visitors.filter(
-            visitor =>
-                visitor.status === "Approved" ||
-                visitor.status === "Checked In"
-        );
-
-        return (
-            <>
-                <div className="page-heading">
-                    <div>
-                        <h1>Entry / Exit Management</h1>
-                        <p>Record visitor entry and exit at the security gate.</p>
-                    </div>
-                </div>
-
-                <div className="content-panel">
-
-                    {entryRecords.length === 0 ? (
-                        <div className="empty-message">
-                            No approved visitors are waiting for entry or currently inside.
-                        </div>
-                    ) : (
-                        <div className="table-wrapper">
-                            <table className="visitor-table">
-                                <thead>
-                                    <tr>
-                                        <th>Visitor ID</th>
-                                        <th>Name</th>
-                                        <th>Purpose</th>
-                                        <th>Status</th>
-                                        <th>Check-in Time</th>
-                                        <th>Check-out Time</th>
-                                        <th>Action</th>
-                                    </tr>
-                                </thead>
-
-                                <tbody>
-                                    {entryRecords.map(visitor => (
-                                        <tr key={visitor.id}>
-                                            <td>{visitor.id}</td>
-
-                                            <td>
-                                                {visitor.firstName} {visitor.lastName}
-                                            </td>
-
-                                            <td>{visitor.purpose}</td>
-
-                                            <td>
-                                                <span className={`status-badge ${getStatusClass(visitor.status)}`}>
-                                                    {visitor.status}
-                                                </span>
-                                            </td>
-
-                                            <td>{visitor.checkInTime || "Not checked in"}</td>
-                                            <td>{visitor.checkOutTime || "Not checked out"}</td>
-
-                                            <td>
-                                                {visitor.status === "Approved" && (
-                                                    <button
-                                                        className="checkin-btn"
-                                                        onClick={() => checkInVisitor(visitor.id)}
-                                                    >
-                                                        Check In
-                                                    </button>
-                                                )}
-
-                                                {visitor.status === "Checked In" && (
-                                                    <button
-                                                        className="checkout-btn"
-                                                        onClick={() => checkOutVisitor(visitor.id)}
-                                                    >
-                                                        Check Out
-                                                    </button>
-                                                )}
-                                            </td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
-                    )}
-
-                </div>
-            </>
-        );
-    }
-
-    // Visitor history code is here---
-    function renderVisitorHistory() {
-        const historyRecords = visitors.filter(
-            visitor =>
-                visitor.status === "Completed" ||
-                visitor.status === "Rejected"
-        );
-
-        return (
-            <>
-                <div className="page-heading">
-                    <div>
-                        <h1>Visitor History</h1>
-                        <p>View completed and rejected visitor applications.</p>
-                    </div>
-                </div>
-
-                <div className="content-panel">
-                    {renderVisitorTable(historyRecords, false)}
-                </div>
-            </>
-        );
-    }
-
-    // Logout functionality 
-    function handleLogout() {
-        localStorage.removeItem("role");
-        localStorage.removeItem("securityEmail");
-        navigate("/security/login");
-    }
-
-    const navigationItems = [
-        { name: "Dashboard", icon: "▦" },
-        { name: "Visitor Management", icon: "👥" },
-        { name: "Pass Approval", icon: "✓" },
-        { name: "Entry / Exit", icon: "↔" },
-        { name: "Visitor History", icon: "◷" },
-        { name: "Visitor Analytics", icon: "▥" }
-    ];
+        </div>
+    );
 
     return (
+
         <div className="security-layout">
 
-            {/* for the ----Sidebar */}
+            {/* Sidebar */}
             <aside className="security-sidebar">
 
                 <div className="sidebar-brand">
-                    <div className="brand-icon">C</div>
-
-                    <div>
-                        <h2>Chitkara</h2>
-                        <p>Security Panel</p>
-                    </div>
+                    <div className="brand-icon">VP</div>
+                    <h2>UniPass</h2>
                 </div>
 
-                <div className="sidebar-section-title">
-                    MAIN MENU
-                </div>
+                <p className="sidebar-section-title">MAIN MENU</p>
 
                 <nav className="sidebar-navigation">
-                    {navigationItems.map(item => (
-                        <button
-                            key={item.name}
-                            className={
-                                activePage === item.name
-                                    ? "nav-item active"
-                                    : "nav-item"
-                            }
-                            onClick={() => {
-                                setActivePage(item.name);
-                                setSearchTerm("");
-                                setStatusFilter("All");
-                            }}
-                        >
-                            <span className="nav-icon">{item.icon}</span>
-                            <span>{item.name}</span>
-                        </button>
-                    ))}
+
+                    <button
+                        className={`nav-item ${activeSection === "overview" ? "active" : ""}`}
+                        onClick={() => setActiveSection("overview")}
+                    >
+                        <span className="nav-icon">▦</span>
+                        Dashboard
+                    </button>
+
+                    <button
+                        className={`nav-item ${activeSection === "visitors" ? "active" : ""}`}
+                        onClick={() => setActiveSection("visitors")}
+                    >
+                        <span className="nav-icon">♙</span>
+                        Visitor Management
+                    </button>
+
+                    <button
+                        className={`nav-item ${activeSection === "approval" ? "active" : ""}`}
+                        onClick={() => setActiveSection("approval")}
+                    >
+                        <span className="nav-icon">✓</span>
+                        Pass Approval
+                    </button>
+
+                    <button
+                        className={`nav-item ${activeSection === "entryExit" ? "active" : ""}`}
+                        onClick={() => setActiveSection("entryExit")}
+                    >
+                        <span className="nav-icon">⇄</span>
+                        Entry/Exit Management
+                    </button>
+
+                    <button
+                        className={`nav-item ${activeSection === "history" ? "active" : ""}`}
+                        onClick={() => setActiveSection("history")}
+                    >
+                        <span className="nav-icon">◷</span>
+                        Visitor History
+                    </button>
+
+                    <button
+                        className={`nav-item ${activeSection === "analytics" ? "active" : ""}`}
+                        onClick={() => setActiveSection("analytics")}
+                    >
+                        <span className="nav-icon">▥</span>
+                        Analytics
+                    </button>
+
                 </nav>
 
                 <div className="sidebar-bottom">
@@ -638,7 +514,7 @@ function Dashboard() {
 
                         <div>
                             <strong>Security Admin</strong>
-                            <span>Administrator</span>
+                            <p>Administrator</p>
                         </div>
                     </div>
 
@@ -646,7 +522,6 @@ function Dashboard() {
                         className="logout-button"
                         onClick={handleLogout}
                     >
-                        <span>↪</span>
                         Logout
                     </button>
 
@@ -654,29 +529,25 @@ function Dashboard() {
 
             </aside>
 
-            {/* these lines for ---Main content */}
+
             <main className="security-main">
 
                 <header className="top-header">
 
                     <div>
-                        <span className="header-label">
-                            SECURITY PORTAL
-                        </span>
-
-                        <h3>{activePage}</h3>
+                        <p className="header-label">SECURITY ADMIN PANEL</p>
+                        <h3>Welcome to Chitkara Security Admin</h3>
                     </div>
 
-                    {/*this is the :-- top-right date and admin profile */}
                     <div className="header-right">
 
-                        <div className="header-date">
+                        <span className="header-date">
                             {new Date().toLocaleDateString("en-IN", {
                                 day: "2-digit",
                                 month: "short",
                                 year: "numeric"
                             })}
-                        </div>
+                        </span>
 
                         <div className="admin-profile">
                             <div className="admin-avatar">SA</div>
@@ -691,28 +562,230 @@ function Dashboard() {
 
                 </header>
 
-                <div className="page-content">
+                <section className="page-content">
 
-                    {activePage === "Dashboard" &&
-                        renderDashboardHome()}
-
-                    {activePage === "Visitor Management" &&
-                        renderVisitorManagement()}
-
-                    {activePage === "Pass Approval" &&
-                        renderPassApproval()}
-
-                    {activePage === "Entry / Exit" &&
-                        renderEntryExit()}
-
-                    {activePage === "Visitor History" &&
-                        renderVisitorHistory()}
-
-                    {activePage === "Visitor Analytics" && (
-                        <Analytics visitors={visitors} />
+                    {error && (
+                        <div className="login-error">
+                            {error}
+                        </div>
                     )}
 
-                </div>
+
+                    {activeSection === "overview" && (
+                        <>
+                            <div className="page-heading">
+                                <h1>Dashboard Overview</h1>
+                                <p>Monitor campus visitor activities and security operations.</p>
+                            </div>
+
+                            <div className="stats-grid">
+
+                                <div className="stat-card blue-card">
+                                    <div className="stat-icon">♙</div>
+                                    <p>Total Visitors</p>
+                                    <h2>{totalVisitors}</h2>
+                                </div>
+
+                                <div className="stat-card orange-card">
+                                    <div className="stat-icon">◷</div>
+                                    <p>Pending Requests</p>
+                                    <h2>{pendingVisitors}</h2>
+                                </div>
+
+                                <div className="stat-card green-card">
+                                    <div className="stat-icon">✓</div>
+                                    <p>Approved Visitors</p>
+                                    <h2>{approvedVisitors}</h2>
+                                </div>
+
+                                <div className="stat-card purple-card">
+                                    <div className="stat-icon">⇄</div>
+                                    <p>Currently Inside</p>
+                                    <h2>{insideVisitors}</h2>
+                                </div>
+
+                                <div className="stat-card red-card">
+                                    <div className="stat-icon">×</div>
+                                    <p>Rejected Visitors</p>
+                                    <h2>{rejectedVisitors}</h2>
+                                </div>
+
+                                <div className="stat-card teal-card">
+                                    <div className="stat-icon">▣</div>
+                                    <p>Today's Visitors</p>
+                                    <h2>{todayVisitors}</h2>
+                                </div>
+
+                            </div>
+
+                            <div className="content-panel">
+
+                                <div className="panel-heading">
+                                    <h2>Recent Visitors</h2>
+
+                                    <button
+                                        className="view-all-btn"
+                                        onClick={() => setActiveSection("visitors")}
+                                    >
+                                        View All
+                                    </button>
+                                </div>
+
+                                {renderVisitorTable(visitors.slice(0, 10))}
+
+                            </div>
+                        </>
+                    )}
+
+
+                    {activeSection === "visitors" && (
+                        <>
+                            <div className="page-heading">
+                                <h1>Visitor Management</h1>
+                                <p>View and manage all registered visitors.</p>
+                            </div>
+
+                            <div className="content-panel">
+
+                                <div className="panel-heading">
+                                    <h2>
+                                        All Visitors ({getFilteredVisitors("visitors").length})
+                                    </h2>
+                                </div>
+
+                                {renderControls("visitors")}
+
+                                {renderVisitorTable(
+                                    getFilteredVisitors("visitors")
+                                )}
+
+                            </div>
+                        </>
+                    )}
+
+
+                    {activeSection === "approval" && (
+                        <>
+                            <div className="page-heading">
+                                <h1>Pass Approval</h1>
+                                <p>Review visitor requests and approve or reject them.</p>
+                            </div>
+
+                            <div className="content-panel">
+
+                                <div className="panel-heading">
+                                    <h2>Pending Requests ({pendingVisitors})</h2>
+                                </div>
+
+                                {renderControls("approval", false)}
+
+                                {renderVisitorTable(
+                                    getFilteredVisitors("approval").filter(
+                                        visitor => getStatus(visitor) === "PENDING"
+                                    )
+                                )}
+
+                            </div>
+                        </>
+                    )}
+
+
+                    {activeSection === "entryExit" && (
+                        <>
+                            <div className="page-heading">
+                                <h1>Entry/Exit Management</h1>
+                                <p>Manage visitor entry and exit records.</p>
+                            </div>
+
+                            <div className="summary-grid">
+
+                                <div>
+                                    <strong>{insideVisitors}</strong>
+                                    <span>Currently Inside</span>
+                                </div>
+
+                                <div>
+                                    <strong>{completedVisitors}</strong>
+                                    <span>Completed Visits</span>
+                                </div>
+
+                                <div>
+                                    <strong>{approvedVisitors}</strong>
+                                    <span>Awaiting Check-in</span>
+                                </div>
+
+                                <div>
+                                    <strong>{rejectedVisitors}</strong>
+                                    <span>Rejected Visitors</span>
+                                </div>
+
+                            </div>
+
+                            <div className="content-panel">
+
+                                <div className="panel-heading">
+                                    <h2>
+                                        Entry and Exit Records (
+                                        {getFilteredVisitors("entryExit").filter(visitor =>
+                                            ["APPROVED", "CHECKED_IN", "COMPLETED", "REJECTED"]
+                                                .includes(getStatus(visitor))
+                                        ).length}
+                                        )
+                                    </h2>
+                                </div>
+
+                                {renderControls("entryExit")}
+
+                                {renderVisitorTable(
+                                    getFilteredVisitors("entryExit").filter(visitor =>
+                                        ["APPROVED", "CHECKED_IN", "COMPLETED", "REJECTED"]
+                                            .includes(getStatus(visitor))
+                                    )
+                                )}
+
+                            </div>
+                        </>
+                    )}
+
+
+                    {activeSection === "history" && (
+                        <>
+                            <div className="page-heading">
+                                <h1>Visitor History</h1>
+                                <p>View previous visitor records and completed visits.</p>
+                            </div>
+
+                            <div className="content-panel">
+
+                                <div className="panel-heading">
+                                    <h2>
+                                        Visitor Records ({getFilteredVisitors("history").length})
+                                    </h2>
+                                </div>
+
+                                {renderControls("history")}
+
+                                {renderVisitorTable(
+                                    getFilteredVisitors("history")
+                                )}
+
+                            </div>
+                        </>
+                    )}
+
+
+                    {activeSection === "analytics" && (
+                        <>
+                            <div className="page-heading">
+                                <h1>Visitor Analytics</h1>
+                                <p>Analyze visitor activity and campus security records.</p>
+                            </div>
+
+                            <Analytics visitors={visitors} />
+                        </>
+                    )}
+
+                </section>
 
             </main>
 

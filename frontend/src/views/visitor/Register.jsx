@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import "./Register.css";
 import { registerVisitor } from "../../services/securityApi";
@@ -13,8 +14,14 @@ function Register() {
 
     const [loading, setLoading] = useState(false);
 
+    const [error, setError] = useState("");
+
     const handleSubmit = async (e) => {
         e.preventDefault();
+
+
+        setError("");
+
 
         const visitor = {
             name,
@@ -28,13 +35,21 @@ function Register() {
         try {
             setLoading(true);
 
+
+            // Send visitor details to Spring Boot
             const response = await registerVisitor(visitor);
 
             alert("Registration Successful! Your request is pending approval.");
 
+
             console.log("Registered visitor:", response);
 
-            
+
+            console.log("Saved visitor:", response);
+
+
+            // Clear form after successful registration
+
             setName("");
             setEmail("");
             setPhone("");
@@ -42,18 +57,24 @@ function Register() {
             setPerson("");
             setDate("");
 
-        } catch (error) {
-            console.error("Registration failed:", error);
-            alert(error.message || "Unable to submit registration.");
+
+        } catch (err) {
+
+            console.error("Registration failed:", err);
+            setError(err.message || "Unable to submit registration.");
+
         } finally {
             setLoading(false);
         }
     };
 
     return (
+
       <>
       <Navbar/>
+
         <div className="registration-container">
+
             <div className="registration-form">
 
                 <h1>Visitor Registration Form</h1>
@@ -81,6 +102,9 @@ function Register() {
                         placeholder="Enter Phone Number"
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
+
+                        pattern="[0-9]{10}"
+                        title="Enter a valid 10-digit phone number"
                         required
                     />
 
@@ -103,20 +127,35 @@ function Register() {
                     <input
                         type="date"
                         value={date}
+
+                        min={new Date().toISOString().split("T")[0]}
                         onChange={(e) => setDate(e.target.value)}
                         required
                     />
+
+
+                    {error && (
+                        <p className="registration-error">{error}</p>
+                    )}
 
                     <button type="submit" disabled={loading}>
                         {loading ? "Submitting..." : "Submit Registration"}
                     </button>
 
+
+                    <p className="registration-note">
+                        Your request will remain pending until approved by campus security.
+                    </p>
+
                 </form>
 
             </div>
+
         </div>
-        </>
-    );
+
+</>
+
+    )
 }
 
 export default Register;

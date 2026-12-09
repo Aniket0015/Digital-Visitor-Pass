@@ -32,7 +32,9 @@ function TrackRequest() {
 
   return (
     <>
+
     <Navbar/>
+
     <div className="visitor-page">
 
       <div className="visitor-nav">
