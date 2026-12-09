@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import "./Register.css";
+import Navbar from "../../components/Navbar";
 
 function Register() {
 
@@ -31,6 +32,7 @@ function Register() {
   };
 
   return (
+    
     <div className="registration-container">
       <div className="registration-form">
 
