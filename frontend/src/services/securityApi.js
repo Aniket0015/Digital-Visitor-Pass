@@ -1,9 +1,8 @@
-
 const API_BASE_URL = "http://localhost:8080/api";
 
 async function apiRequest(endpoint, options = {}) {
-
     const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+        credentials: "include", // Sends and receives the JSESSIONID session cookie
         ...options,
         headers: {
             "Content-Type": "application/json",
@@ -56,6 +55,22 @@ export function securityLogin(email, password) {
     });
 }
 
+// Check active security session (used by ProtectedSecurityRoute)
+export async function getSecuritySession() {
+    try {
+        return await apiRequest("/security/me");
+    } catch {
+        return null;
+    }
+}
+
+// End security session (used by Dashboard logout button)
+export function securityLogout() {
+    return apiRequest("/security/logout", {
+        method: "POST"
+    });
+}
+
 // Get all visitors
 export function getVisitors() {
     return apiRequest("/security/visitors");
@@ -98,4 +113,3 @@ export function getEntryRecords() {
 export function getExitRecords() {
     return apiRequest("/security/visitors/exit");
 }
-

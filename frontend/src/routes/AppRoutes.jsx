@@ -1,4 +1,4 @@
-
+import { useEffect, useState } from "react";
 import {
   BrowserRouter,
   Navigate,
@@ -7,6 +7,8 @@ import {
 } from "react-router-dom";
 
 import Navbar from "../components/Navbar";
+import { getSecuritySession } from "../services/securityApi";
+import { useAuth } from "../controllers/AuthContext";
 
 import Home from "../views/home/Home";
 import Login from "../views/auth/Login";
@@ -21,12 +23,47 @@ import VisitorPass from "../views/visitor/VisitorPass";
 import SecurityLogin from "../views/security/SecurityLogin";
 import Dashboard from "../views/security/Dashboard";
 
+// Protect Normal User Routes (Apply, Track, Pass)
+const ProtectedUserRoute = ({ children }) => {
+  const { user, loading } = useAuth();
 
-// Protect the Security Dashboard
+  if (loading) {
+    return <div style={{ padding: "2rem", textAlign: "center" }}>Checking session...</div>;
+  }
+
+  if (!user) {
+    return <Navigate to="/login" replace />;
+  }
+
+  return children;
+};
+
+// Verify active backend session for Security Dashboard
 const ProtectedSecurityRoute = ({ children }) => {
-  const role = localStorage.getItem("role");
+  const [status, setStatus] = useState("loading");
 
-  if (role !== "SECURITY") {
+  useEffect(() => {
+    let isMounted = true;
+
+    getSecuritySession()
+      .then((sessionData) => {
+        if (!isMounted) return;
+        setStatus(sessionData ? "authenticated" : "unauthenticated");
+      })
+      .catch(() => {
+        if (isMounted) setStatus("unauthenticated");
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  if (status === "loading") {
+    return <div style={{ padding: "2rem", textAlign: "center" }}>Verifying security session...</div>;
+  }
+
+  if (status === "unauthenticated") {
     return <Navigate to="/security/login" replace />;
   }
 
@@ -34,7 +71,6 @@ const ProtectedSecurityRoute = ({ children }) => {
 };
 
 // Campus Map Page
-
 const MapPage = () => (
   <div className="page-shell">
     <Navbar />
@@ -46,27 +82,51 @@ const AppRoutes = () => {
   return (
     <BrowserRouter>
       <Routes>
-
-        {/* Home */}
+        {/* Public Pages */}
         <Route path="/" element={<Home />} />
+        <Route path="/map" element={<MapPage />} />
 
         {/* Normal User Authentication */}
         <Route path="/login" element={<Login />} />
         <Route path="/signin" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
 
-        {/* Visitor Pages */}
-        <Route path="/apply" element={<Register />} />
-        <Route path="/register" element={<Register />} />
-        <Route path="/track" element={<TrackRequest />} />
-        <Route path="/pass/:passCode" element={<VisitorPass />} />
-
+        {/* Protected Visitor Pages */}
+        <Route
+          path="/apply"
+          element={
+            <ProtectedUserRoute>
+              <Register />
+            </ProtectedUserRoute>
+          }
+        />
+        <Route
+          path="/register"
+          element={
+            <ProtectedUserRoute>
+              <Register />
+            </ProtectedUserRoute>
+          }
+        />
+        <Route
+          path="/track"
+          element={
+            <ProtectedUserRoute>
+              <TrackRequest />
+            </ProtectedUserRoute>
+          }
+        />
+        <Route
+          path="/pass/:passCode"
+          element={
+            <ProtectedUserRoute>
+              <VisitorPass />
+            </ProtectedUserRoute>
+          }
+        />
 
         {/* Security Login */}
-        <Route
-          path="/security/login"
-          element={<SecurityLogin />}
-        />
+        <Route path="/security/login" element={<SecurityLogin />} />
 
         {/* Protected Security Dashboard */}
         <Route
@@ -78,32 +138,11 @@ const AppRoutes = () => {
           }
         />
 
-        {/* Old URLs: Redirect to Security Login */}
-        <Route
-          path="/dashboard"
-          element={<Navigate to="/security/login" replace />}
-        />
+        <Route path="/dashboard" element={<Navigate to="/security/dashboard" replace />} />
+        <Route path="/staff" element={<Navigate to="/security/dashboard" replace />} />
+        <Route path="/security" element={<Navigate to="/security/dashboard" replace />} />
 
-        <Route
-          path="/staff"
-          element={<Navigate to="/security/login" replace />}
-        />
-
-        <Route
-          path="/security"
-          element={<Navigate to="/security/login" replace />}
-        />
-
-        {/* Campus Map */}
-
-        <Route path="/map" element={<MapPage />} />
-
-        {/* Unknown URLs */}
-        <Route
-          path="*"
-          element={<Navigate to="/" replace />}
-        />
-
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
   );

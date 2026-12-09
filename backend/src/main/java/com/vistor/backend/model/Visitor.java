@@ -117,8 +117,6 @@ public class Visitor {
     public void setCheckOutTime(LocalDateTime checkOutTime) {
         this.checkOutTime = checkOutTime;
     }
-<<<<<<< HEAD
+
 }
-=======
-}
->>>>>>> deepti
+
