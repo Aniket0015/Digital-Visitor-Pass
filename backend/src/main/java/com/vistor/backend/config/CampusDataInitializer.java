@@ -7,10 +7,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.List;
 
-/**
- * Seeds default college campus buildings when the table is empty so visitors
- * can select real destinations and view them on the live map.
- */
+
 @Component
 public class CampusDataInitializer implements CommandLineRunner {
 

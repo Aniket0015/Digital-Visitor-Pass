@@ -25,7 +25,7 @@ public class CampusBuilding {
     public CampusBuilding() {
     }
 
-    // Getters and setters
+
 
 
     public Long getId() {

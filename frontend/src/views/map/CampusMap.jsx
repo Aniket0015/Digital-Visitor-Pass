@@ -109,7 +109,28 @@ const CampusMap = () => {
     setEndId(prevStart === "CURRENT_LOCATION" ? "" : prevStart);
   };
 
- const onEachBuilding = (feature, layer) => {
+  const getBuildingStyle = (feature) => {
+    const id = String(feature.properties?.fid ?? feature.id ?? "");
+    if (id === endId) {
+      return {
+        fillColor: "#bbf7d0",
+        fillOpacity: 1,
+        color: "#16a34a",
+        weight: 3,
+      };
+    }
+    if (id === startId) {
+      return {
+        fillColor: "#bfdbfe",
+        fillOpacity: 1,
+        color: "#1d4ed8",
+        weight: 3,
+      };
+    }
+    return buildingStyle;
+  };
+
+  const onEachBuilding = (feature, layer) => {
     const id = String(feature.properties?.fid ?? feature.id ?? "");
     const name =
       feature.properties?.name ||
@@ -118,7 +139,6 @@ const CampusMap = () => {
 
     layer.bindPopup(`<div class="campus-popup"><strong>${name}</strong></div>`);
 
-    
     layer.bindTooltip(name, {
       permanent: true,
       direction: "center",
@@ -136,7 +156,7 @@ const CampusMap = () => {
       },
       mouseout: (e) => {
         if (e.target.setStyle) {
-          e.target.setStyle(buildingStyle);
+          e.target.setStyle(getBuildingStyle(feature));
         }
       },
       click: () => {
@@ -153,7 +173,6 @@ const CampusMap = () => {
 
   return (
     <div className="campus-map-wrapper">
-      
       <div className="nav-card">
         <div className="nav-card-header">
           <span className="nav-card-title">Campus Directions</span>
@@ -169,7 +188,6 @@ const CampusMap = () => {
         </div>
 
         <div className="nav-inputs-row">
-        
           <div className="route-track" aria-hidden="true">
             <span className="track-origin"></span>
             <span className="track-line"></span>
@@ -279,8 +297,9 @@ const CampusMap = () => {
 
         {buildings && (
           <GeoJSON
+            key={`buildings-${startId}-${endId}`}
             data={buildings}
-            style={buildingStyle}
+            style={getBuildingStyle}
             pointToLayer={(feature, latlng) =>
               L.marker(latlng, {
                 icon: createPinIcon(feature.properties?.code || "•"),

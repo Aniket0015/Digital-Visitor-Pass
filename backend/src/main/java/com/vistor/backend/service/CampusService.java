@@ -71,7 +71,7 @@ public class CampusService {
         return roadsGeoJson;
     }
 
-    // Parse LineString / MultiLineString features into an undirected weighted graph
+
     private void buildRoadGraph(JsonNode roads) {
         JsonNode features = roads.path("features");
         for (JsonNode feature : features) {
@@ -113,7 +113,7 @@ public class CampusService {
         }
     }
 
-    // Dijkstra's Shortest Path Algorithm
+
     public Map<String, Object> findShortestRoute(double startLat, double startLng, double endLat, double endLng) {
         String startNode = findNearestNode(startLat, startLng);
         String endNode = findNearestNode(endLat, endLng);
@@ -147,7 +147,7 @@ public class CampusService {
             }
         }
 
-        // Reconstruct path as [lng, lat] coordinates for GeoJSON
+
         List<double[]> pathCoords = new ArrayList<>();
         String step = endNode;
         while (step != null) {
@@ -161,7 +161,7 @@ public class CampusService {
             throw new RuntimeException("No connected road path found between selected points.");
         }
 
-        // Return GeoJSON Feature format ready for Leaflet/Mapbox
+
         Map<String, Object> geometry = Map.of(
                 "type", "LineString",
                 "coordinates", pathCoords
