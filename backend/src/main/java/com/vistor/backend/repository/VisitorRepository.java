@@ -18,6 +18,9 @@ public interface VisitorRepository extends JpaRepository<Visitor, Long> {
     List<Visitor> findByStatusOrderByIdDesc(String status);
 
     // Find visitor using email
-    Optional<Visitor> findByEmail(String email);
-
+//    Optional<Visitor> findByEmail(String email);
+    Optional<Visitor> findFirstByEmailOrderByIdDesc(String email);
 }
+   // List<Visitor> findByEmail(String email);
+
+

@@ -46,12 +46,8 @@ public class VisitorService {
     // 3. Track visitor using email
     @Transactional(readOnly = true)
     public Visitor trackVisitor(String email) {
-        return visitorRepository.findByEmail(email)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "No visitor found with email: " + email
-                ));
-
+        return visitorRepository.findFirstByEmailOrderByIdDesc(email.trim())
+                .orElseThrow(() -> new RuntimeException("No visitor request found for email: " + email));
     }
 
     // 4. Approve visitor
@@ -140,5 +136,6 @@ public class VisitorService {
                         HttpStatus.NOT_FOUND,
                         "Visitor not found with ID: " + id
                 ));
- 
+
+    }
 }

@@ -124,7 +124,7 @@ const Home = () => {
           <div className="features-grid">
             <article className="feature-card">
               <div className="feature-icon">01</div>
-              <h3>Visitor Application &amp; QR Pass</h3>
+              <h3>Visitor Application &amp;  Pass</h3>
               <p>
                 Visitors pick their destination campus block, host staff member,
                 visit time slot, and receive a unique trackable pass code + QR.

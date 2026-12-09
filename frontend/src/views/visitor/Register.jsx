@@ -2,6 +2,7 @@
 import React, { useState } from "react";
 import "./Register.css";
 import { registerVisitor } from "../../services/securityApi";
+import Navbar from "../../components/Navbar";
 
 function Register() {
 
@@ -47,7 +48,7 @@ function Register() {
             console.log("Saved visitor:", response);
 
 
-            // Clear form after successful registration
+         
             setName("");
             setEmail("");
             setPhone("");
@@ -69,7 +70,7 @@ function Register() {
     return (
 
       <>
-      <navbar/>
+      <Navbar/>
         <div className="registration-container">
 
             <div className="registration-form">
