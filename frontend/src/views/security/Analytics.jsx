@@ -1,21 +1,7 @@
 
 import React, { useMemo, useState } from "react";
 
-import {
-    ResponsiveContainer,
-    BarChart,
-    Bar,
-    LineChart,
-    Line,
-    PieChart,
-    Pie,
-    Cell,
-    XAxis,
-    YAxis,
-    CartesianGrid,
-    Tooltip,
-    Legend
-} from "recharts";
+import {ResponsiveContainer, BarChart, Bar, LineChart,Line,PieChart,Pie,Cell,XAxis,YAxis,CartesianGrid,Tooltip,Legend} from "recharts";
 
 import "./Analytics.css";
 
@@ -314,7 +300,7 @@ function Analytics({ visitors = [] }) {
     }, [filteredVisitors]);
 
 
-    // Entry and exit records
+
     const entryExitData = trafficData.map((item, index) => {
         const records = filteredVisitors.filter(visitor => {
             const date = visitor.analyticsDate;
@@ -344,7 +330,7 @@ function Analytics({ visitors = [] }) {
     });
 
 
-    // Top visitor purposes
+
     const purposeData = useMemo(() => {
         const purposes = {};
 
@@ -383,7 +369,7 @@ function Analytics({ visitors = [] }) {
             </div>
 
 
-            {/* FILTERS */}
+
             <div className="analytics-filters">
 
                 <label>View By</label>
@@ -438,7 +424,7 @@ function Analytics({ visitors = [] }) {
             </div>
 
 
-            {/* STATISTIC CARDS */}
+
             <div className="analytics-cards">
 
                 <div className="analytics-card">
@@ -474,7 +460,7 @@ function Analytics({ visitors = [] }) {
             </div>
 
 
-            {/* VISITOR TRAFFIC */}
+
             <div className="analytics-chart">
                 <h3>Visitor Traffic</h3>
 
@@ -505,7 +491,7 @@ function Analytics({ visitors = [] }) {
 
             <div className="analytics-grid">
 
-                {/* STATUS DISTRIBUTION */}
+
                 <div className="analytics-chart">
                     <h3>Visitor Status Distribution</h3>
 
@@ -526,7 +512,7 @@ function Analytics({ visitors = [] }) {
                                             key={item.name}
                                             fill={
                                                 statusColors[
-                                                    index % statusColors.length
+                                                index % statusColors.length
                                                 ]
                                             }
                                         />
@@ -545,7 +531,7 @@ function Analytics({ visitors = [] }) {
                 </div>
 
 
-                {/* PEAK HOURS */}
+
                 <div className="analytics-chart">
                     <h3>Peak Visiting Hours</h3>
 
@@ -573,7 +559,7 @@ function Analytics({ visitors = [] }) {
                 </div>
 
 
-                {/* ENTRY AND EXIT */}
+
                 <div className="analytics-chart">
                     <h3>Entry and Exit Records</h3>
 
@@ -605,7 +591,7 @@ function Analytics({ visitors = [] }) {
                 </div>
 
 
-                {/* TOP PURPOSES */}
+
                 <div className="analytics-chart">
                     <h3>Top Visitor Purposes</h3>
 

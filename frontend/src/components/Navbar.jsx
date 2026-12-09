@@ -81,15 +81,12 @@ const Navbar = () => {
             </NavLink>
 
             <NavLink
-<<<<<<< HEAD
-              to="/security"
-              className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`}
-=======
+
               to="/security/login"
               className={({ isActive }) =>
                 `nav-link ${isActive ? "active" : ""}`
               }
->>>>>>> deepti
+
               onClick={closeMenu}
             >
               {isStaffOrSecurity ? "Operations Portal" : "Staff / Gate"}
