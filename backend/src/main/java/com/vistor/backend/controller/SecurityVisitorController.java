@@ -18,43 +18,43 @@ public class SecurityVisitorController {
         this.visitorService = visitorService;
     }
 
-    // Get all visitors
+    // Get all visitors----
     @GetMapping
     public List<Visitor> getAllVisitors() {
         return visitorService.getAllVisitors();
     }
 
-    // Approve visitor
+    // Approve visitor----
     @PatchMapping("/{id}/approve")
     public Visitor approveVisitor(@PathVariable Long id) {
         return visitorService.approveVisitor(id);
     }
 
-    // Reject visitor
+    // Reject visitor---
     @PatchMapping("/{id}/reject")
     public Visitor rejectVisitor(@PathVariable Long id) {
         return visitorService.rejectVisitor(id);
     }
 
-    // Check in visitor
+    // Check in visitor----
     @PatchMapping("/{id}/check-in")
     public Visitor checkInVisitor(@PathVariable Long id) {
         return visitorService.checkInVisitor(id);
     }
 
-    // Check out visitor
+    // Check out visitor---
     @PatchMapping("/{id}/check-out")
     public Visitor checkOutVisitor(@PathVariable Long id) {
         return visitorService.checkOutVisitor(id);
     }
 
-    // Entry management records
+    // Entry management records---
     @GetMapping("/entry")
     public List<Visitor> getEntryRecords() {
         return visitorService.getEntryRecords();
     }
 
-    // Exit management records
+    // Exit management records---
     @GetMapping("/exit")
     public List<Visitor> getExitRecords() {
         return visitorService.getExitRecords();

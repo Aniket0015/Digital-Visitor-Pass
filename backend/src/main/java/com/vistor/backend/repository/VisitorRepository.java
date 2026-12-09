@@ -2,17 +2,7 @@
 package com.vistor.backend.repository;
 
 import com.vistor.backend.model.Visitor;
-<<<<<<< HEAD
-import org.springframework.data.jpa.repository.JpaRepository;
 
-import java.util.List;
-
-public interface VisitorRepository extends JpaRepository<Visitor, Long> {
-
-    List<Visitor> findAllByOrderByIdDesc();
-
-    List<Visitor> findByStatusOrderByIdDesc(String status);
-=======
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
@@ -29,5 +19,5 @@ public interface VisitorRepository extends JpaRepository<Visitor, Long> {
 
     // Find visitor using email
     Optional<Visitor> findByEmail(String email);
->>>>>>> deepti
+
 }

@@ -5,13 +5,7 @@ import { useNavigate } from "react-router-dom";
 import "./Dashboard.css";
 import Analytics from "./Analytics";
 
-import {
-    getVisitors,
-    approveVisitor,
-    rejectVisitor,
-    checkInVisitor,
-    checkOutVisitor
-} from "../../services/securityApi";
+import { getVisitors, approveVisitor, rejectVisitor, checkInVisitor, checkOutVisitor } from "../../services/securityApi";
 
 function Dashboard() {
 
@@ -20,7 +14,7 @@ function Dashboard() {
     const [visitors, setVisitors] = useState([]);
     const [activeSection, setActiveSection] = useState("overview");
 
-    // Separate search for each section
+    // Separate search for each section----
     const [searchTerms, setSearchTerms] = useState({
         visitors: "",
         approval: "",
@@ -28,7 +22,7 @@ function Dashboard() {
         history: ""
     });
 
-    // Separate status filter for each section
+    // Separate status filter for each section-----
     const [statusFilters, setStatusFilters] = useState({
         visitors: "ALL",
         approval: "ALL",
@@ -40,7 +34,7 @@ function Dashboard() {
     const [actionLoading, setActionLoading] = useState(false);
     const [error, setError] = useState("");
 
-    // Load visitors from Spring Boot
+    // Load visitors from Spring Boot-----
     const loadVisitors = async () => {
         try {
             setError("");
@@ -67,14 +61,14 @@ function Dashboard() {
         return () => clearInterval(interval);
     }, []);
 
-    // Normalize status
+
     const getStatus = (visitor) => {
         return (visitor.status || "")
             .toUpperCase()
             .replace(/[\s-]+/g, "_");
     };
 
-    // Approve visitor
+    // Approve visitor-----
     const handleApprove = async (id) => {
         try {
             setActionLoading(true);
@@ -93,7 +87,7 @@ function Dashboard() {
         }
     };
 
-    // Reject visitor
+    // Reject visitor-----
     const handleReject = async (id) => {
 
         const confirmed = window.confirm(
@@ -119,7 +113,7 @@ function Dashboard() {
         }
     };
 
-    // Check in visitor
+    // Check in visitor-----
     const handleCheckIn = async (id) => {
         try {
             setActionLoading(true);
@@ -138,7 +132,7 @@ function Dashboard() {
         }
     };
 
-    // Check out visitor
+    // Check out visitor-----
     const handleCheckOut = async (id) => {
         try {
             setActionLoading(true);
@@ -157,7 +151,7 @@ function Dashboard() {
         }
     };
 
-    // Logout and return to home page
+    // Logout and return to home page-----
     function handleLogout() {
         localStorage.removeItem("role");
         localStorage.removeItem("securityEmail");
@@ -166,7 +160,7 @@ function Dashboard() {
         navigate("/");
     }
 
-    // Update search for one section only
+    // Update search for one section only-----
     const handleSearchChange = (section, value) => {
         setSearchTerms(previous => ({
             ...previous,
@@ -174,7 +168,7 @@ function Dashboard() {
         }));
     };
 
-    // Update status filter for one section only
+    // Update status filter for one section only-----
     const handleStatusChange = (section, value) => {
         setStatusFilters(previous => ({
             ...previous,
@@ -182,7 +176,7 @@ function Dashboard() {
         }));
     };
 
-    // Get visitors filtered separately for each section
+    // Get visitors filtered separately for each section-----
     const getFilteredVisitors = (section) => {
 
         const search = (searchTerms[section] || "").toLowerCase().trim();
@@ -206,7 +200,7 @@ function Dashboard() {
         });
     };
 
-    // Statistics
+    // Statistics-----
     const totalVisitors = visitors.length;
 
     const pendingVisitors = visitors.filter(
@@ -229,7 +223,7 @@ function Dashboard() {
         visitor => getStatus(visitor) === "COMPLETED"
     ).length;
 
-    // Today's visitors
+    // Today's visitors record-----
     const today = new Date().toISOString().split("T")[0];
 
     const todayVisitors = visitors.filter(visitor => {
@@ -237,7 +231,7 @@ function Dashboard() {
         return String(visitDate).slice(0, 10) === today;
     }).length;
 
-    // Date formatting
+    // Date formatting method----
     const formatDate = (date) => {
         if (!date) return "-";
 
@@ -251,7 +245,7 @@ function Dashboard() {
         return value;
     };
 
-    // Time formatting
+    // Time formatting-----
     const formatTime = (time) => {
         if (!time) return "-";
 
@@ -266,7 +260,7 @@ function Dashboard() {
         return time;
     };
 
-    // Status badge
+    // Status badge----
     const getStatusBadge = (visitor) => {
 
         const status = getStatus(visitor);
@@ -278,7 +272,7 @@ function Dashboard() {
         );
     };
 
-    // Visitor table
+    // Visitor table-----
     const renderVisitorTable = (records) => {
 
         if (loading) {
@@ -408,7 +402,7 @@ function Dashboard() {
         );
     };
 
-    // Search and filter controls for a particular section
+    // Search and filter controls for a particular section-----
     const renderControls = (section, showStatusFilter = true) => (
         <div className="table-controls">
 
@@ -535,7 +529,7 @@ function Dashboard() {
 
             </aside>
 
-            {/* Main content */}
+
             <main className="security-main">
 
                 <header className="top-header">
@@ -576,7 +570,7 @@ function Dashboard() {
                         </div>
                     )}
 
-                    {/* Dashboard overview */}
+
                     {activeSection === "overview" && (
                         <>
                             <div className="page-heading">
@@ -643,7 +637,7 @@ function Dashboard() {
                         </>
                     )}
 
-                    {/* Visitor Management */}
+
                     {activeSection === "visitors" && (
                         <>
                             <div className="page-heading">
@@ -669,7 +663,7 @@ function Dashboard() {
                         </>
                     )}
 
-                    {/* Pass Approval */}
+
                     {activeSection === "approval" && (
                         <>
                             <div className="page-heading">
@@ -695,7 +689,7 @@ function Dashboard() {
                         </>
                     )}
 
-                    {/* Entry and Exit Management */}
+
                     {activeSection === "entryExit" && (
                         <>
                             <div className="page-heading">
@@ -753,7 +747,7 @@ function Dashboard() {
                         </>
                     )}
 
-                    {/* Visitor History */}
+
                     {activeSection === "history" && (
                         <>
                             <div className="page-heading">
@@ -779,7 +773,7 @@ function Dashboard() {
                         </>
                     )}
 
-                    {/* Analytics */}
+
                     {activeSection === "analytics" && (
                         <>
                             <div className="page-heading">
