@@ -1,3 +1,7 @@
+<<<<<<< HEAD
+=======
+
+>>>>>>> deepti
 package com.vistor.backend.dto;
 
 import com.fasterxml.jackson.annotation.JsonAlias;
@@ -12,4 +16,8 @@ public record VisitorRegistrationRequest(
 
         @JsonAlias("date")
         LocalDate visitDate
+<<<<<<< HEAD
 ) {}
+=======
+) {}
+>>>>>>> deepti

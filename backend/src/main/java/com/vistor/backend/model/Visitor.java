@@ -1,3 +1,4 @@
+
 package com.vistor.backend.model;
 
 import jakarta.persistence.*;
@@ -116,4 +117,8 @@ public class Visitor {
     public void setCheckOutTime(LocalDateTime checkOutTime) {
         this.checkOutTime = checkOutTime;
     }
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> deepti

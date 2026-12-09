@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../controllers/AuthContext";
@@ -7,7 +8,8 @@ const Navbar = () => {
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
 
-  const isStaffOrSecurity = user?.role === "HOST" || user?.role === "SECURITY";
+  const isStaffOrSecurity =
+    user?.role === "HOST" || user?.role === "SECURITY";
 
   const handleLogout = () => {
     logout();
@@ -40,35 +42,54 @@ const Navbar = () => {
             <NavLink
               to="/"
               end
-              className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`}
+              className={({ isActive }) =>
+                `nav-link ${isActive ? "active" : ""}`
+              }
               onClick={closeMenu}
             >
               Home
             </NavLink>
+
             <NavLink
               to="/apply"
-              className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`}
+              className={({ isActive }) =>
+                `nav-link ${isActive ? "active" : ""}`
+              }
               onClick={closeMenu}
             >
               Apply Pass
             </NavLink>
+
             <NavLink
               to="/track"
-              className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`}
+              className={({ isActive }) =>
+                `nav-link ${isActive ? "active" : ""}`
+              }
               onClick={closeMenu}
             >
               Track Pass
             </NavLink>
+
             <NavLink
               to="/map"
-              className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`}
+              className={({ isActive }) =>
+                `nav-link ${isActive ? "active" : ""}`
+              }
               onClick={closeMenu}
             >
               Live Map
             </NavLink>
+
             <NavLink
+<<<<<<< HEAD
               to="/security"
               className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`}
+=======
+              to="/security/login"
+              className={({ isActive }) =>
+                `nav-link ${isActive ? "active" : ""}`
+              }
+>>>>>>> deepti
               onClick={closeMenu}
             >
               {isStaffOrSecurity ? "Operations Portal" : "Staff / Gate"}
@@ -82,6 +103,7 @@ const Navbar = () => {
                   <span>{user.fullName}</span>
                   <span className="role-tag">{user.role}</span>
                 </span>
+
                 <button
                   type="button"
                   className="btn btn-outline"
@@ -99,6 +121,7 @@ const Navbar = () => {
                 >
                   Login
                 </Link>
+
                 <Link
                   to="/signup"
                   className="btn btn-primary"
