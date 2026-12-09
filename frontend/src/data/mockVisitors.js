@@ -10,7 +10,7 @@ export const mockVisitors = [
         personToMeet: "Professor Amit",
         visitDate: "2026-12-03",
         visitTime: "10:30 AM",
-        status: "Pending", 
+        status: "Pending",
         checkInTime: "",
         checkOutTime: ""
     },

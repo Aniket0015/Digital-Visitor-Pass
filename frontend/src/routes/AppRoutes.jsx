@@ -1,6 +1,4 @@
-
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
-
 import Navbar from "../components/Navbar";
 import Home from "../views/home/Home";
 import Login from "../views/auth/Login";
@@ -13,17 +11,19 @@ import Dashboard from "../views/security/Dashboard";
 import SecurityLogin from "../views/security/SecurityLogin"
 const MapPage = () => (
   <div className="page-shell">
+    <Navbar />
     <CampusMap height="calc(100vh - 68px)" />
   </div>
 );
 
-const AppLayout = () => {
+const AppRoutes = () => {
   return (
-    <>
-    
-
+    <BrowserRouter>
       <Routes>
         <Route path="/" element={<Home />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/signin" element={<Login />} />
+        <Route path="/signup" element={<Signup />} />
         <Route path="/apply" element={<Register />} />
         <Route path="/register" element={<Register />} />
         <Route path="/track" element={<TrackRequest />} />
@@ -34,20 +34,6 @@ const AppLayout = () => {
          <Route path="/security/dashboard" element={<Dashboard/>} />
         <Route path="/map" element={<MapPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-    </>
-  );
-};
-
-const AppRoutes = () => {
-  return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/login" element={<Login />} />
-        <Route path="/signin" element={<Login />} />
-        <Route path="/signup" element={<Signup />} />
-
-        <Route path="/*" element={<AppLayout />} />
       </Routes>
     </BrowserRouter>
   );

@@ -31,8 +31,6 @@ function TrackRequest() {
   };
 
   return (
-    <>
-    <Navbar/>
     <div className="visitor-page">
 
       <div className="visitor-nav">
@@ -59,34 +57,34 @@ function TrackRequest() {
         <p>{message}</p>
 
         {visitor && (
-  <div className="visitor-details">
+          <div>
+            <h2>Visitor Details</h2>
 
-    <h2>Visitor Details</h2>
+            <p>
+              <strong>Name:</strong> {visitor.name}
+            </p>
 
-    <p><strong>Name:</strong> {visitor.name}</p>
+            <p>
+              <strong>Email:</strong> {visitor.email}
+            </p>
 
-    <p><strong>Email:</strong> {visitor.email}</p>
+            <p>
+              <strong>Purpose:</strong> {visitor.purpose}
+            </p>
 
-    <p><strong>Phone:</strong> {visitor.phone}</p>
+            <p>
+              <strong>Date:</strong> {visitor.date}
+            </p>
 
-    <p><strong>Purpose:</strong> {visitor.purpose}</p>
-
-    <p><strong>Person to Meet:</strong> {visitor.person}</p>
-
-    <p><strong>Visit Date:</strong> {visitor.date}</p>
-    
-    <p><strong>Visit Time:</strong> {visitor.time}</p>
-
-    <p>
-      <strong>Status:</strong>
-      <span className="status"> Pending</span>
-    </p>
-
-  </div>
+            <p>
+              <strong>Status:</strong>{" "}
+              <span className="status">Pending</span>
+            </p>
+          </div>
         )}
-              </div>
+
+      </div>
     </div>
-    </>
   );
 }
 
