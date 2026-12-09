@@ -1,10 +1,5 @@
 import { useEffect, useState } from "react";
-import {
-  BrowserRouter,
-  Navigate,
-  Route,
-  Routes
-} from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 
 import Navbar from "../components/Navbar";
 import { getSecuritySession } from "../services/securityApi";
@@ -28,7 +23,11 @@ const ProtectedUserRoute = ({ children }) => {
   const { user, loading } = useAuth();
 
   if (loading) {
-    return <div style={{ padding: "2rem", textAlign: "center" }}>Checking session...</div>;
+    return (
+      <div style={{ padding: "2rem", textAlign: "center" }}>
+        Checking session...
+      </div>
+    );
   }
 
   if (!user) {
@@ -60,7 +59,11 @@ const ProtectedSecurityRoute = ({ children }) => {
   }, []);
 
   if (status === "loading") {
-    return <div style={{ padding: "2rem", textAlign: "center" }}>Verifying security session...</div>;
+    return (
+      <div style={{ padding: "2rem", textAlign: "center" }}>
+        Verifying security session...
+      </div>
+    );
   }
 
   if (status === "unauthenticated") {
@@ -82,16 +85,21 @@ const AppRoutes = () => {
   return (
     <BrowserRouter>
       <Routes>
-        {/* Public Pages */}
         <Route path="/" element={<Home />} />
-        <Route path="/map" element={<MapPage />} />
 
-        {/* Normal User Authentication */}
+        <Route
+          path="/map"
+          element={
+            <ProtectedUserRoute>
+              <MapPage />
+            </ProtectedUserRoute>
+          }
+        />
+
         <Route path="/login" element={<Login />} />
         <Route path="/signin" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
 
-        {/* Protected Visitor Pages */}
         <Route
           path="/apply"
           element={
@@ -125,10 +133,8 @@ const AppRoutes = () => {
           }
         />
 
-        {/* Security Login */}
         <Route path="/security/login" element={<SecurityLogin />} />
 
-        {/* Protected Security Dashboard */}
         <Route
           path="/security/dashboard"
           element={
@@ -138,9 +144,18 @@ const AppRoutes = () => {
           }
         />
 
-        <Route path="/dashboard" element={<Navigate to="/security/dashboard" replace />} />
-        <Route path="/staff" element={<Navigate to="/security/dashboard" replace />} />
-        <Route path="/security" element={<Navigate to="/security/dashboard" replace />} />
+        <Route
+          path="/dashboard"
+          element={<Navigate to="/security/dashboard" replace />}
+        />
+        <Route
+          path="/staff"
+          element={<Navigate to="/security/dashboard" replace />}
+        />
+        <Route
+          path="/security"
+          element={<Navigate to="/security/dashboard" replace />}
+        />
 
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
