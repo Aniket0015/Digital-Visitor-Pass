@@ -1,7 +1,6 @@
 package com.vistor.backend.model;
 
 import jakarta.persistence.*;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity
@@ -22,10 +21,13 @@ public class Visitor {
 
     private String person;
 
-    private LocalDate visitDate;
+    // Visit date received from registration form
+    private String date;
 
-    private String status;
+    // Visitor approval status
+    private String status = "PENDING";
 
+    // Security entry and exit timestamps
     private LocalDateTime checkInTime;
 
     private LocalDateTime checkOutTime;
@@ -33,12 +35,7 @@ public class Visitor {
     public Visitor() {
     }
 
-    @PrePersist
-    public void setDefaultStatus() {
-        if (status == null || status.isBlank()) {
-            status = "PENDING";
-        }
-    }
+    // Getters and Setters
 
     public Long getId() {
         return id;
@@ -88,12 +85,12 @@ public class Visitor {
         this.person = person;
     }
 
-    public LocalDate getVisitDate() {
-        return visitDate;
+    public String getDate() {
+        return date;
     }
 
-    public void setVisitDate(LocalDate visitDate) {
-        this.visitDate = visitDate;
+    public void setDate(String date) {
+        this.date = date;
     }
 
     public String getStatus() {

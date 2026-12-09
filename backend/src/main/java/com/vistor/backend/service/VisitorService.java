@@ -22,61 +22,40 @@ public class VisitorService {
         this.visitorRepository = visitorRepository;
     }
 
-    // Register a new visitor
+    // 1. Register visitor
     public Visitor registerVisitor(VisitorRegistrationRequest request) {
-
-        if (request.name() == null || request.name().isBlank()) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST, "Visitor name is required"
-            );
-        }
-
-        if (request.email() == null || request.email().isBlank()) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST, "Email is required"
-            );
-        }
-
-        if (request.phone() == null || request.phone().isBlank()) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST, "Phone number is required"
-            );
-        }
-
-        if (request.purpose() == null || request.purpose().isBlank()) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST, "Purpose is required"
-            );
-        }
-
-        if (request.visitDate() == null) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST, "Visit date is required"
-            );
-        }
 
         Visitor visitor = new Visitor();
 
-        visitor.setName(request.name().trim());
-        visitor.setEmail(request.email().trim());
-        visitor.setPhone(request.phone().trim());
-        visitor.setPurpose(request.purpose().trim());
+        visitor.setName(request.name());
+        visitor.setEmail(request.email());
+        visitor.setPhone(request.phone());
+        visitor.setPurpose(request.purpose());
         visitor.setPerson(request.person());
-        visitor.setVisitDate(request.visitDate());
+        visitor.setDate(request.visitDate().toString());
 
         visitor.setStatus("PENDING");
-        visitor.setCheckInTime(null);
-        visitor.setCheckOutTime(null);
 
         return visitorRepository.save(visitor);
     }
 
-    // Get all visitors for the Security Dashboard
+    // 2. Get all visitors
     public List<Visitor> getAllVisitors() {
+
         return visitorRepository.findAllByOrderByIdDesc();
     }
 
-    // Approve a visitor
+    // 3. Track visitor using email
+    public Visitor trackVisitor(String email) {
+
+        return visitorRepository.findByEmail(email)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "No visitor found with email: " + email
+                ));
+    }
+
+    // 4. Approve visitor
     @Transactional
     public Visitor approveVisitor(Long id) {
 
@@ -94,7 +73,7 @@ public class VisitorService {
         return visitorRepository.save(visitor);
     }
 
-    // Reject a visitor
+    // 5. Reject visitor
     @Transactional
     public Visitor rejectVisitor(Long id) {
 
@@ -112,7 +91,7 @@ public class VisitorService {
         return visitorRepository.save(visitor);
     }
 
-    // Check in a visitor
+    // 6. Check in visitor
     @Transactional
     public Visitor checkInVisitor(Long id) {
 
@@ -135,7 +114,7 @@ public class VisitorService {
         return visitorRepository.save(visitor);
     }
 
-    // Check out a visitor
+    // 7. Check out visitor
     @Transactional
     public Visitor checkOutVisitor(Long id) {
 
@@ -158,17 +137,19 @@ public class VisitorService {
         return visitorRepository.save(visitor);
     }
 
-    // Get visitors who have checked in and are currently inside
+    // 8. Get entry records
     public List<Visitor> getEntryRecords() {
+
         return visitorRepository.findByStatusOrderByIdDesc("CHECKED_IN");
     }
 
-    // Get visitors who have checked out
+    // 9. Get exit records
     public List<Visitor> getExitRecords() {
+
         return visitorRepository.findByStatusOrderByIdDesc("COMPLETED");
     }
 
-    // Find visitor by ID
+    // Common method to find visitor by ID
     private Visitor findVisitor(Long id) {
 
         return visitorRepository.findById(id)
