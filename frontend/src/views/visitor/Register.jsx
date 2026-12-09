@@ -10,6 +10,7 @@ function Register() {
   const [purpose, setPurpose] = useState("");
   const [person, setPerson] = useState("");
   const [date, setDate] = useState("");
+  const [time, setTime] = useState("");
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -20,7 +21,8 @@ function Register() {
       phone,
       purpose,
       person,
-      date
+      date,
+      time
     };
 
     localStorage.setItem(
@@ -32,7 +34,10 @@ function Register() {
   };
 
   return (
-    
+
+    <>
+    <Navbar/>
+
     <div className="registration-container">
       <div className="registration-form">
 
@@ -86,6 +91,12 @@ function Register() {
             onChange={(e) => setDate(e.target.value)}
             required
           />
+          <input
+          type="time"
+          value={time}
+           onChange={(e) => setTime(e.target.value)}
+          required
+          />
 
           <button type="submit">
             Submit Registration
@@ -95,6 +106,7 @@ function Register() {
 
       </div>
     </div>
+  </>
   );
 }
 
