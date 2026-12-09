@@ -67,7 +67,7 @@ const Navbar = () => {
               Live Map
             </NavLink>
             <NavLink
-              to="/dashboard"
+              to="/security"
               className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`}
               onClick={closeMenu}
             >

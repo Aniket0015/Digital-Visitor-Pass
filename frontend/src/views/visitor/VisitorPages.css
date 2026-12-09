@@ -1,5 +1,4 @@
 
-/* Main Page */
 .visitor-page {
   min-height: 100vh;
   display: flex;
@@ -8,16 +7,13 @@
   align-items: center;
   background: #f1f5f9;
   padding: 30px 15px;
-  font-family: Arial, sans-serif;
 }
 
-/* Navigation */
 .visitor-nav {
   display: flex;
   justify-content: center;
   gap: 15px;
   margin-bottom: 30px;
-  flex-wrap: wrap;
 }
 
 .visitor-nav a {
@@ -26,113 +22,29 @@
   padding: 12px 20px;
   text-decoration: none;
   border-radius: 7px;
-  font-weight: 600;
 }
 
-.visitor-nav a:hover {
-  background: #1e40af;
-}
-
-/* Main Card */
 .visitor-card {
   width: 100%;
-  max-width: 550px;
+  max-width: 500px;
   background: white;
   padding: 30px;
-  border-radius: 14px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(0,0,0,.1);
 }
 
 .visitor-card h1 {
   text-align: center;
   color: #1e3a8a;
-  margin-bottom: 25px;
 }
 
-/* Email Input */
-.visitor-card input {
-  width: 100%;
-  padding: 13px;
-  margin-bottom: 15px;
-  border: 1px solid #cbd5e1;
-  border-radius: 7px;
-  font-size: 15px;
-  box-sizing: border-box;
-}
-
-.visitor-card input:focus {
-  outline: none;
-  border-color: #2563eb;
-}
-
-/* Track Button */
 .visitor-card button {
   width: 100%;
-  padding: 13px;
+  padding: 12px;
   background: #2563eb;
   color: white;
   border: none;
   border-radius: 7px;
   cursor: pointer;
-  font-size: 16px;
-  font-weight: 600;
 }
 
-.visitor-card button:hover {
-  background: #1e40af;
-}
-
-/* Visitor Details */
-.visitor-details {
-  margin-top: 25px;
-  padding: 20px;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-radius: 10px;
-}
-
-.visitor-details h2 {
-  color: #1e3a8a;
-  margin-bottom: 18px;
-  text-align: center;
-}
-
-.visitor-details p {
-  padding: 10px 0;
-  border-bottom: 1px solid #e2e8f0;
-  color: #334155;
-  font-size: 15px;
-}
-
-/* Pending Status */
-.status {
-  display: inline-block;
-  background: #fef3c7;
-  color: #92400e;
-  padding: 5px 12px;
-  border-radius: 20px;
-  font-weight: bold;
-  font-size: 13px;
-}
-
-/* Message */
-.visitor-card > p {
-  text-align: center;
-  margin-top: 15px;
-  color: #475569;
-}
-
-/* Mobile Responsive */
-@media (max-width: 600px) {
-  .visitor-card {
-    padding: 20px;
-  }
-
-  .visitor-nav {
-    gap: 8px;
-  }
-
-  .visitor-nav a {
-    padding: 10px 13px;
-  }
-}
