@@ -11,7 +11,6 @@
         #1d4ed8,
         #60a5fa
     );
-
     display: flex;
     justify-content: center;
     align-items: center;
@@ -85,8 +84,6 @@
     margin-bottom: 25px;
 }
 
-/* Form */
-
 .login-form-group {
     text-align: left;
     margin-bottom: 19px;
@@ -116,8 +113,6 @@
     background: white;
 }
 
-/* Password */
-
 .password-input-wrapper {
     position: relative;
     display: flex;
@@ -139,8 +134,6 @@
     font-size: 12px;
 }
 
-/* Error */
-
 .login-error {
     color: #dc2626;
     background: #fee2e2;
@@ -149,8 +142,6 @@
     font-size: 12px;
     margin-bottom: 15px;
 }
-
-/* Login Button */
 
 .security-login-button {
     width: 100%;
@@ -170,7 +161,11 @@
     transform: translateY(-2px);
 }
 
-/* Footer */
+.security-login-button:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+    transform: none;
+}
 
 .login-footer {
     margin-top: 25px;
@@ -194,7 +189,6 @@
 }
 
 @media (max-width: 480px) {
-
     .login-card {
         padding: 25px 20px;
     }
@@ -202,5 +196,4 @@
     .login-card h1 {
         font-size: 22px;
     }
-
 }
