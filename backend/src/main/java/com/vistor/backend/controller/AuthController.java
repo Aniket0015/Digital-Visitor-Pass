@@ -4,18 +4,15 @@ import com.vistor.backend.dto.AuthResponse;
 import com.vistor.backend.dto.LoginRequest;
 import com.vistor.backend.dto.SignupRequest;
 import com.vistor.backend.service.AuthService;
-import jakarta.validation.Valid;
+import jakarta.servlet.http.HttpSession;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
+import java.util.Map;
 
-/**
- * REST endpoints for user sign-up, login, and account listing.
- */
 @RestController
 @RequestMapping("/api/auth")
-@CrossOrigin(origins = "http://localhost:5173")
 public class AuthController {
 
     private final AuthService authService;
@@ -25,18 +22,32 @@ public class AuthController {
     }
 
     @PostMapping("/signup")
-    @ResponseStatus(HttpStatus.CREATED)
-    public AuthResponse signup(@Valid @RequestBody SignupRequest request) {
-        return authService.signup(request);
+    public ResponseEntity<AuthResponse> signup(@RequestBody SignupRequest request, HttpSession session) {
+        AuthResponse response = authService.signup(request);
+        session.setAttribute("USER_SESSION", response);
+        return ResponseEntity.ok(response);
     }
 
     @PostMapping("/login")
-    public AuthResponse login(@Valid @RequestBody LoginRequest request) {
-        return authService.login(request);
+    public ResponseEntity<AuthResponse> login(@RequestBody LoginRequest request, HttpSession session) {
+        AuthResponse response = authService.login(request);
+        session.setAttribute("USER_SESSION", response);
+        return ResponseEntity.ok(response);
     }
 
-    @GetMapping("/users")
-    public List<AuthResponse> getUsers() {
-        return authService.getAllUsers();
+    @GetMapping("/me")
+    public ResponseEntity<?> getCurrentUser(HttpSession session) {
+        Object user = session.getAttribute("USER_SESSION");
+        if (user == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of("authenticated", false));
+        }
+        return ResponseEntity.ok(user);
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<?> logout(HttpSession session) {
+        session.invalidate();
+        return ResponseEntity.ok(Map.of("authenticated", false));
     }
 }
