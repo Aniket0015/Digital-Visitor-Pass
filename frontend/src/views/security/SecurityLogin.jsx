@@ -2,114 +2,98 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./SecurityLogin.css";
+import { securityLogin } from "../../services/securityApi";
 
 function SecurityLogin() {
-
     const navigate = useNavigate();
 
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [showPassword, setShowPassword] = useState(false);
     const [error, setError] = useState("");
+    const [loading, setLoading] = useState(false);
 
-    function handleLogin(e) {
-
+    async function handleLogin(e) {
         e.preventDefault();
         setError("");
 
-        if (!email.trim() || !password.trim()) {
-            setError("Please fill in all fields");
+        if (!email.trim() || !password) {
+            setError("Please enter email and password.");
             return;
         }
 
-        const emailPattern =
-            /^[a-zA-Z0-9._%+-]+@gmail\.com$/;
+        try {
+            setLoading(true);
 
-        if (!emailPattern.test(email)) {
-            setError("Please enter a valid Gmail address");
-            return;
-        }
-
-        if (
-            email === "security@gmail.com" &&
-            password === "Secure@Campus2026"
-        ) {
+            const data = await securityLogin(email.trim(), password);
 
             localStorage.setItem("role", "SECURITY");
-            localStorage.setItem("securityEmail", email);
+            localStorage.setItem("securityEmail", email.trim());
+
+            if (data && data.token) {
+                localStorage.setItem("token", data.token);
+            }
 
             navigate("/security/dashboard");
-
-        } else {
-
-            setError("Invalid security email or password");
-            setPassword("");
-
+        } catch (err) {
+            setError(
+                err.message || "Invalid email or password."
+            );
+        } finally {
+            setLoading(false);
         }
     }
 
     return (
-
         <div className="security-login-page">
-
             <div className="login-card">
 
                 <div className="login-logo">
                     <div className="login-logo-icon">
-                        D
+                        🛡️
                     </div>
                 </div>
 
-                <h1>Security Login</h1>
+                <h1>Chitkara University</h1>
 
                 <p className="login-subtitle">
-                    Digital Visitor Pass Management System
+                    Digital Visitor Pass System
                 </p>
 
                 <div className="login-security-icon">
                     🛡️
                 </div>
 
-                <h3>Welcome Back!</h3>
+                <h3>Security Admin Login</h3>
 
                 <p className="login-description">
-                    Please login to manage visitor passes
-                    and campus security.
+                    Sign in to access the Security Administration Portal
+                    and manage visitor entry and exit.
                 </p>
 
                 <form onSubmit={handleLogin}>
 
                     <div className="login-form-group">
-
                         <label>Email Address</label>
 
                         <input
                             type="email"
-                            placeholder="Enter your security email"
+                            placeholder="Enter your email"
                             value={email}
-                            onChange={(e) => {
-                                setEmail(e.target.value);
-                                setError("");
-                            }}
+                            onChange={e => setEmail(e.target.value)}
                             required
                         />
-
                     </div>
 
                     <div className="login-form-group">
-
                         <label>Password</label>
 
                         <div className="password-input-wrapper">
-
                             <input
                                 type={showPassword ? "text" : "password"}
                                 placeholder="Enter your password"
                                 value={password}
-                                onChange={(e) => {
-                                    setPassword(e.target.value);
-                                    setError("");
-                                }}
+                                onChange={e => setPassword(e.target.value)}
                                 required
                             />
 
@@ -122,9 +106,7 @@ function SecurityLogin() {
                             >
                                 {showPassword ? "Hide" : "Show"}
                             </button>
-
                         </div>
-
                     </div>
 
                     {error && (
@@ -136,22 +118,20 @@ function SecurityLogin() {
                     <button
                         type="submit"
                         className="security-login-button"
+                        disabled={loading}
                     >
-                        Login to Dashboard →
+                        {loading ? "Signing in..." : "Login"}
                     </button>
 
                 </form>
 
                 <div className="login-footer">
                     <p>Authorized Security Personnel Only</p>
-                    <span>© 2026 Digital Visitor Pass</span>
-                    <span>Chitkara University</span>
+                    <span>Chitkara University | UniPass</span>
                 </div>
 
             </div>
-
         </div>
-
     );
 }
 
