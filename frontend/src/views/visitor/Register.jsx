@@ -34,7 +34,7 @@ function Register() {
 
             console.log("Registered visitor:", response);
 
-            // Clear form after successful registration
+            
             setName("");
             setEmail("");
             setPhone("");
@@ -51,6 +51,8 @@ function Register() {
     };
 
     return (
+      <>
+      <Navbar/>
         <div className="registration-container">
             <div className="registration-form">
 
@@ -113,6 +115,7 @@ function Register() {
 
             </div>
         </div>
+        </>
     );
 }
 
