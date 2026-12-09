@@ -37,7 +37,7 @@ function TrackRequest() {
     }
   };
 
-  // Auto-load status if redirected from /apply?email=... or logged-in session has email
+
   useEffect(() => {
     if (initialEmail) {
       setEmail(initialEmail);

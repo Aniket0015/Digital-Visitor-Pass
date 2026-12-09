@@ -55,7 +55,7 @@ function Register() {
             setPurpose("");
             setPerson("");
             setDate("");
-
+                navigation.navigate("/pass/:passCode");
 
         } catch (err) {
 
