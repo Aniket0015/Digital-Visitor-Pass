@@ -13,7 +13,7 @@ function VisitorPass() {
     console.error("Invalid visitor data", error);
   }
 
-  if (!visitor) {
+  if (!visitor) 
     return (
       <>
       <navbar/>
@@ -22,8 +22,8 @@ function VisitorPass() {
           <h2>No visitor details found</h2>
         </div>
       </div>
-    );
-  }
+    )
+  
 
   return (
     <div className="visitor-page">
