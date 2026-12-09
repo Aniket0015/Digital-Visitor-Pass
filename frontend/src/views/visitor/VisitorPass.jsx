@@ -15,6 +15,8 @@ function VisitorPass() {
 
   if (!visitor) {
     return (
+      <>
+      <navbar/>
       <div className="visitor-page">
         <div className="visitor-card">
           <h2>No visitor details found</h2>
@@ -68,6 +70,7 @@ function VisitorPass() {
       </div>
 
     </div>
+    </>
   );
 }
 

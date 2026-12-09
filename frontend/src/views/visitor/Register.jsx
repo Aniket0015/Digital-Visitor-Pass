@@ -51,6 +51,8 @@ function Register() {
     };
 
     return (
+      <>
+      <navbar/>
         <div className="registration-container">
             <div className="registration-form">
 
@@ -113,6 +115,7 @@ function Register() {
 
             </div>
         </div>
+        </>
     );
 }
 

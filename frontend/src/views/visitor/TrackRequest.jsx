@@ -31,6 +31,8 @@ function TrackRequest() {
   };
 
   return (
+    <>
+    <navbar/>
     <div className="visitor-page">
 
       <div className="visitor-nav">
@@ -85,6 +87,7 @@ function TrackRequest() {
 
       </div>
     </div>
+    </>
   );
 }
 
