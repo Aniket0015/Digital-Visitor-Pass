@@ -2,13 +2,12 @@ package com.vistor.backend.repository;
 
 import com.vistor.backend.model.Visitor;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.stereotype.Repository;
 
-import java.util.Optional;
+import java.util.List;
 
-@Repository
 public interface VisitorRepository extends JpaRepository<Visitor, Long> {
 
-    Optional<Visitor> findByEmail(String email);
+    List<Visitor> findAllByOrderByIdDesc();
 
+    List<Visitor> findByStatusOrderByIdDesc(String status);
 }

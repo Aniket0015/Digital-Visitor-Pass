@@ -1,6 +1,8 @@
 package com.vistor.backend.model;
 
 import jakarta.persistence.*;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "visitors")
@@ -14,16 +16,29 @@ public class Visitor {
 
     private String email;
 
+    private String phone;
+
     private String purpose;
 
-    private String date;
+    private String person;
 
-    private String status = "Pending";
+    private LocalDate visitDate;
+
+    private String status;
+
+    private LocalDateTime checkInTime;
+
+    private LocalDateTime checkOutTime;
 
     public Visitor() {
     }
 
-    // Getters and Setters
+    @PrePersist
+    public void setDefaultStatus() {
+        if (status == null || status.isBlank()) {
+            status = "PENDING";
+        }
+    }
 
     public Long getId() {
         return id;
@@ -49,6 +64,14 @@ public class Visitor {
         this.email = email;
     }
 
+    public String getPhone() {
+        return phone;
+    }
+
+    public void setPhone(String phone) {
+        this.phone = phone;
+    }
+
     public String getPurpose() {
         return purpose;
     }
@@ -57,12 +80,20 @@ public class Visitor {
         this.purpose = purpose;
     }
 
-    public String getDate() {
-        return date;
+    public String getPerson() {
+        return person;
     }
 
-    public void setDate(String date) {
-        this.date = date;
+    public void setPerson(String person) {
+        this.person = person;
+    }
+
+    public LocalDate getVisitDate() {
+        return visitDate;
+    }
+
+    public void setVisitDate(LocalDate visitDate) {
+        this.visitDate = visitDate;
     }
 
     public String getStatus() {
@@ -71,5 +102,21 @@ public class Visitor {
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    public LocalDateTime getCheckInTime() {
+        return checkInTime;
+    }
+
+    public void setCheckInTime(LocalDateTime checkInTime) {
+        this.checkInTime = checkInTime;
+    }
+
+    public LocalDateTime getCheckOutTime() {
+        return checkOutTime;
+    }
+
+    public void setCheckOutTime(LocalDateTime checkOutTime) {
+        this.checkOutTime = checkOutTime;
     }
 }

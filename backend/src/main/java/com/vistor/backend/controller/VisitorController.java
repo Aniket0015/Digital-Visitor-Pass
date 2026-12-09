@@ -1,12 +1,12 @@
 package com.vistor.backend.controller;
 
+import com.vistor.backend.dto.VisitorRegistrationRequest;
 import com.vistor.backend.model.Visitor;
 import com.vistor.backend.service.VisitorService;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
-import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/visitors")
@@ -18,19 +18,16 @@ public class VisitorController {
     public VisitorController(VisitorService visitorService) {
         this.visitorService = visitorService;
     }
-    @PostMapping("/register")
-    public Visitor registerVisitor(@RequestBody Visitor visitor) {
-        return visitorService.registerVisitor(visitor);
-    }
 
-    @GetMapping
-    public List<Visitor> getAllVisitors() {
-        return visitorService.getAllVisitors();
-    }
+    @PostMapping
+    public ResponseEntity<Visitor> registerVisitor(
+            @RequestBody VisitorRegistrationRequest request
+    ) {
 
-    @GetMapping("/track")
-    public Optional<Visitor> trackVisitor(@RequestParam String email) {
-        return visitorService.trackVisitor(email);
+        Visitor savedVisitor = visitorService.registerVisitor(request);
+
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(savedVisitor);
     }
 }
-
