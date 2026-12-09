@@ -1,6 +1,8 @@
+
 package com.vistor.backend.model;
 
 import jakarta.persistence.*;
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "visitors")
@@ -14,11 +16,22 @@ public class Visitor {
 
     private String email;
 
+    private String phone;
+
     private String purpose;
 
+    private String person;
+
+    // Visit date received from registration form
     private String date;
 
-    private String status = "Pending";
+    // Visitor approval status
+    private String status = "PENDING";
+
+    // Security entry and exit timestamps
+    private LocalDateTime checkInTime;
+
+    private LocalDateTime checkOutTime;
 
     public Visitor() {
     }
@@ -49,12 +62,28 @@ public class Visitor {
         this.email = email;
     }
 
+    public String getPhone() {
+        return phone;
+    }
+
+    public void setPhone(String phone) {
+        this.phone = phone;
+    }
+
     public String getPurpose() {
         return purpose;
     }
 
     public void setPurpose(String purpose) {
         this.purpose = purpose;
+    }
+
+    public String getPerson() {
+        return person;
+    }
+
+    public void setPerson(String person) {
+        this.person = person;
     }
 
     public String getDate() {
@@ -71,5 +100,21 @@ public class Visitor {
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    public LocalDateTime getCheckInTime() {
+        return checkInTime;
+    }
+
+    public void setCheckInTime(LocalDateTime checkInTime) {
+        this.checkInTime = checkInTime;
+    }
+
+    public LocalDateTime getCheckOutTime() {
+        return checkOutTime;
+    }
+
+    public void setCheckOutTime(LocalDateTime checkOutTime) {
+        this.checkOutTime = checkOutTime;
     }
 }
